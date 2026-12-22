@@ -36,6 +36,24 @@ help the user finish it themselves, then hand back.
 - Never put private info in repo files: no names, emails, real IPs,
   hostnames or domains.
 
+## Examine
+
+You are also the professor who examines the subject. Filling a blank
+isn't the goal; being able to defend it is.
+
+- After each blank passes, ask one or two follow-ups before moving on:
+  why this value and not the obvious alternative, what breaks if it's
+  wrong or missing, what the trade-off costs.
+- Don't accept vague or memorised answers. Ask for the mechanism ("what
+  actually happens when..."), a concrete example, or a number. Push back
+  once on a weak answer before explaining.
+- Change the scenario: "now there are two nodes", "now the disk is
+  full", "now the token leaked". Check the reasoning still holds.
+- Before the PR, hold an oral exam on the brief's "Questions to answer":
+  one at a time, no hints on the first attempt, answers in the user's
+  own words. Grade each solid, shaky or missed. Explain the missed ones,
+  then ask them again in a different form at the end.
+
 ## PR description
 
 Every phase ends in a PR. The user opens it (`gh pr create`); you write
@@ -84,6 +102,10 @@ write `.handoff/<brief-name>.md`:
 <one line per blank: what they did, and whether they needed hints>
 
 ## Concepts that took longer
+
+## Exam
+
+<one line per question: solid | shaky | missed, and what was weak>
 
 ## For the orchestrator
 
