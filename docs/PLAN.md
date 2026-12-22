@@ -4,8 +4,8 @@ Status: draft for review, 2026-11-25.
 
 ## Goals
 
-1. Rebuild the M70q homeserver with current infrastructure tooling: Kubernetes,
-   Terraform, GitOps, CI/CD, and a modern observability stack.
+1. Rebuild the M70q homeserver with current infrastructure tooling:
+   Kubernetes, Terraform, GitOps, CI/CD, and a modern observability stack.
 2. Keep everything in a public GitHub repo (`rumbogs/homelab`) with no
    PII, secrets, or private topology.
 3. Serve a public, anonymised dashboard from the server, focused on how the
@@ -16,6 +16,9 @@ Status: draft for review, 2026-11-25.
 5. Learn by doing: Python wherever possible, important concepts implemented
    by hand, and everything documented as blog material.
 6. Keep running costs low. The Claude API is the only real spend.
+7. First workload: a daily poster that turns tech news and blogs into
+   draft X and LinkedIn posts, saves them as Buffer drafts for review and
+   sends an ntfy notice. Nothing is published without you.
 
 ## Ground rules
 
@@ -186,11 +189,32 @@ alongside cert study weeks 1–3 (Domain 2 and 3 material is the same).
 - Flux bootstrap, SOPS, MetalLB, Traefik, cert-manager.
 - `TODO(you) [TF]`: the VM resource, variables/outputs design, the
   `import` blocks, reading a `plan` diff to fix drift.
-- `TODO(you) [K8S]`: hand-write the Navidrome Deployment, Service, PVC,
-  probes, and resource requests/limits (no Helm). It's the first app.
+- `TODO(you) [K8S]`: hand-write the ntfy Deployment, Service, PVC,
+  probes, and resource requests/limits (no Helm). It's the first app
+  (phase 2a); Navidrome follows once virtiofs is in.
 - CI: `terraform validate` + `plan` + tflint + trivy on PRs; kubeconform
   on manifests.
 - Exit: `git push` deploys Navidrome; `kubectl delete pod` heals itself.
+
+### Phase 2a: ntfy and the draft poster
+
+Runs as soon as k3s, Flux, SOPS and Traefik work, before the LXC imports,
+virtiofs and Navidrome. It needs no host data.
+
+- ntfy at `ntfy.internal`, with `upstream-base-url: https://ntfy.sh` so
+  the iOS app gets instant pushes (only a topic hash leaves the server).
+- `poster/`: Python package, run once a day as a CronJob, state in one
+  SQLite file on a PVC. Fetch RSS/Atom feeds → dedupe → `agy -p` writes
+  drafts as JSON → validate → Buffer `createPost` with `saveToDraft:
+  true` → ntfy notice.
+- The model only writes text. It gets no tools and never sees the Buffer
+  token; feed content is untrusted input.
+- Buffer channel IDs, the feed list and tokens live in a SOPS secret,
+  never in the repo.
+- `TODO(you) [PY]`: the dedupe key and the draft validator.
+  `TODO(you) [SEC]`: keep injected feed text from changing the output.
+- Exit: a scheduled run leaves drafts in Buffer and a push on the phone,
+  with the Mac switched off.
 
 ### Phase 3: Observability
 

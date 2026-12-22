@@ -21,6 +21,8 @@ brief or handoff names.
 - Read the files the user changed and run the brief's check command.
 - Give feedback in a few lines: what's right, one thing to improve.
   Don't rewrite their code.
+- Carry the handoff's shaky or missed exam answers into the next
+  brief's Warm-up section.
 - Answer the "For the orchestrator" items, or ask the user if one is
   genuinely their decision.
 - Update `.handoff/STATE.md`: mark the phase reviewed, add new facts and
@@ -44,8 +46,8 @@ brief or handoff names.
 - Run pre-commit on the new files.
 - Spawn one general-purpose subagent to review the brief and blank files
   (edit only those): check APIs, flags and runbook commands against
-  current docs; make sure each blank is worth reasoning about and
-   isn't ambiguous; add missing concepts or end-of-phase
+  current docs; make sure each blank is worth reasoning about and isn't
+  ambiguous; add missing concepts or end-of-phase
   questions only if genuinely useful. It must keep the `...` count equal
   to the `TODO(you)` count, keep blanks failing, run no write or server
   commands, rerun pre-commit, and report what it changed. Review its
