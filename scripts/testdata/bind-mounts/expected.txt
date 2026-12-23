@@ -1,0 +1,7 @@
+CT    NAME       SOURCE                 TARGET         MODE DISK
+201   web        /srv/disk/media        /media         ro   /dev/sdx1
+201   web        /srv/disk/zero=1       /zero          rw   /dev/sdx1
+202   files      /srv/usb/my files      /data          ro   /dev/sdy1
+202   files      /srv/ro                /ro            rw   /dev/mapper/pve-root
+202   files      /srv/gone              /gone          rw   missing
+202 files raw: /dev/dri dev/dri none bind,optional 0 0

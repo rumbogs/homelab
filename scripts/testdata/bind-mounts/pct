@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Fake `pct` with made-up containers, to test bind-mounts.sh on the Mac.
+case "$1 ${2:-}" in
+  "list ")
+    printf '%s\n' 'VMID Status Lock Name' '201 running web' '202 stopped files'
+    ;;
+  "config 201")
+    echo "hostname: web"
+    echo "mp0: /srv/disk/media,mp=/media,ro=1"
+    echo "mp1: /srv/disk/zero=1,mp=/zero,backup=1"
+    echo "mp2: local-lvm:vm-201-disk-1,mp=/cache,ro=1,size=8G"
+    echo "rootfs: local-lvm:vm-201-disk-0,size=8G"
+    ;;
+  "config 202")
+    echo "hostname: files"
+    echo "mp0: /srv/usb/my files,ro=1,mp=/data,shared=1"
+    echo "mp1: /srv/ro,mp=/ro,ro=0"
+    echo "mp2: /srv/gone,mp=/gone"
+    echo "lxc.mount.entry: /dev/dri dev/dri none bind,optional 0 0"
+    ;;
+  *) echo "fake pct: unexpected arguments: $*" >&2; exit 1 ;;
+esac

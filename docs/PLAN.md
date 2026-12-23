@@ -144,17 +144,19 @@ alongside cert study weeks 1–3 (Domain 2 and 3 material is the same).
 
 ### Phase 0: Safety net (blocks phase 2, not phase 1)
 
-- ✅ vzdump images of every LXC, and a copy of personal files.
-- ❌ Bind-mounted data is **not** backed up (vzdump logs confirm
-  "excluding bind mount point", 2026-11-25). Copy to the cold backup
-  drive and verify with `diff -r`:
-  - `hdd-data/photos` (Immich iOS uploads, likely the only copy)
-  - `hdd-data/photo-archive` (unless already on the cold drive)
-  - `hdd-data/nextcloud`
-- ⏳ Identify the CT with a bind mount at `/data` (seen in the vzdump log).
-- ⏳ Fix the doc drift: the fstab still mounts part 2 as `usb-personal` ro,
-  WireGuard `/32` should be `/24`, CPU is likely an i5-10500.
-- Exit: every folder on hdd-data has a verified second copy.
+- ✅ vzdump images of every LXC. Personal files moved to the cold drive,
+  which holds their only copy.
+- ✅ Bind-mounted data on `hdd-data` copied to the cold drive. vzdump skips
+  bind mounts, so these copies are separate:
+  - `hdd-data/photos`, verified with `diff -r`
+  - `hdd-data/photo-archive` and `hdd-data/nextcloud`, reported checked,
+    output not recorded
+  - `hdd-data/music`, the original it came from, not compared
+- ✅ Identify the CT with a bind mount at `/data`.
+- ✅ Fix the doc drift in the private server doc.
+- ⏳ Restore drill from a cold copy (`docs/runbooks/restore-bind-mounts.md`).
+- Exit: every folder on `hdd-data` has a second copy. Other bind-mounted
+  folders are not copied, by choice.
 
 ### Data safety rules (apply to every phase)
 

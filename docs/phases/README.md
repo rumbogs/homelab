@@ -42,7 +42,7 @@ Phases 01–04 don't need the server. 05–06 do, and block 07 onwards.
 | 03 | Branch ruleset + leak test PR | 1 | ops | haiku | CI SEC | a fake-secret PR can't merge |
 | 04 | ADR-0001 in your words | 1 | write | sonnet | ARCH K8S | Decision fits in 30 seconds |
 | 05 | Back up bind-mounted data | 0 | ops | sonnet | SEC | `diff -r` clean for every folder |
-| 06 | Find the `/data` CT, fix doc drift | 0 | ops | haiku | | every bind mount mapped |
+| 06 | Map bind mounts, restore drill, fix doc drift | 0 | ops | sonnet | SEC | every bind mount mapped, one restore proven |
 | 07 | S3 state bucket (bootstrap stack) + ADR-0002 | 2 | code | sonnet | TF | `terraform apply` creates it, state locks |
 | 08 | Proxmox provider, API token, private tfvars | 2 | code | sonnet | TF SEC | `terraform plan` reads the node |
 | 09 | k3s VM with cloud-init | 2 | code | sonnet | TF | VM boots, SSH works |
