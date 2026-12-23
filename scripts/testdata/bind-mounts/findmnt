@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Fake `findmnt` for made-up paths. Like the real one, it prints a header
+# unless told not to, needs --target for a path below a mount point, and
+# fails without a message when the path doesn't exist.
+fail() { echo "fake findmnt: $1" >&2; exit 1; }
+
+# getopts only knows short options, so translate the long ones first.
+args=()
+for arg; do
+  case $arg in
+    --noheadings) arg=-n ;;
+    --output) arg=-o ;;
+    --output=*) arg=-o${arg#*=} ;;
+    --target) arg=-T ;;
+    --target=*) arg=-T${arg#*=} ;;
+  esac
+  args+=("$arg")
+done
+set -- "${args[@]}"
+
+header=yes column='' target=''
+while getopts no:T:flruv opt; do
+  case $opt in
+    n) header='' ;;
+    o) column=$OPTARG ;;
+    T) target=$OPTARG ;;
+    [flruv]) ;;
+    *) fail "unknown option" ;;
+  esac
+done
+shift $((OPTIND - 1))
+[[ $# -eq 0 ]] || fail "unexpected argument (missing quotes?): $*"
+[[ $column == [Ss][Oo][Uu][Rr][Cc][Ee] ]] || fail "wrong column: '$column'"
+[[ $target ]] || fail "no --target"
+
+[[ -z $header || $target == /srv/gone ]] || echo SOURCE
+case $target in
+  /srv/disk/*) echo /dev/sdx1 ;;
+  "/srv/usb/my files") echo /dev/sdy1 ;;
+  /srv/ro) echo /dev/mapper/pve-root ;;
+  /srv/gone) exit 1 ;;
+  *) fail "unknown path: $target" ;;
+esac

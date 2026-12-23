@@ -45,7 +45,7 @@ echo "copy-verify: rsync done"
 # of every file, recursively, with paths relative to $src, so
 # `cd <restored dir> && setfacl --restore=FILE` can put them back.
 # `getfacl` prints them; check `getfacl -h` for the recursive flag.
-(cd "$src" && getfacl -R .) >"$dst.facl"
+(cd "$src" && getfacl -R -n .) >"$dst.facl"
 echo "copy-verify: metadata saved to $dst.facl ($(wc -l <"$dst.facl") lines)"
 
 # LEARN [SEC]: rsync's exit code says the transfer finished, not that the
