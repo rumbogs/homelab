@@ -35,6 +35,10 @@ debugging infra needs judgment. Start it with `claude --model <model>`.
 
 Phases 01–04 don't need the server. 05–06 do, and block 07 onwards.
 
+Merged rows (08–10, 11–12) run as one session with one brief, named after
+the first number. They have about three blanks and two or three exam
+questions; the rest is written for you.
+
 | # | Phase | Plan | Kind | Tutor | Tags | Done when |
 |---|---|---|---|---|---|---|
 | 01 | Tests for check_private | 1 | code | haiku | PY SEC | 5 tests pass |
@@ -44,11 +48,8 @@ Phases 01–04 don't need the server. 05–06 do, and block 07 onwards.
 | 05 | Back up bind-mounted data | 0 | ops | sonnet | SEC | `diff -r` clean for every folder |
 | 06 | Map bind mounts, restore drill, fix doc drift | 0 | ops | sonnet | SEC | every bind mount mapped, one restore proven |
 | 07 | S3 state bucket (bootstrap stack) + ADR-0002 | 2 | code | sonnet | TF | `terraform apply` creates it, state locks |
-| 08 | Proxmox provider, API token, private tfvars | 2 | code | sonnet | TF SEC | `terraform plan` reads the node |
-| 09 | k3s VM with cloud-init | 2 | code | sonnet | TF | VM boots, SSH works |
-| 10 | Ansible: install k3s, kubeconfig on Mac | 2 | code | sonnet | K8S | `kubectl get nodes` from the Mac |
-| 11 | Flux bootstrap + SOPS/age + ADRs 0003–0004 | 2 | code | sonnet | GITOPS SEC | a push changes the cluster |
-| 12 | MetalLB, Traefik Gateway, cert-manager + ADRs 0005–0006 | 2 | code | sonnet | K8S | a test page on HTTPS, trusted cert |
+| 08–10 | k3s VM from code: Proxmox provider, API token, cloud-init, Ansible k3s install | 2 | code | sonnet | TF K8S SEC | `kubectl get nodes` from the Mac |
+| 11–12 | Flux + SOPS/age, then MetalLB, Traefik Gateway, cert-manager + ADRs 0003–0006 | 2 | code | sonnet | GITOPS K8S SEC | a push deploys a test page on HTTPS, trusted cert |
 | 13 | ntfy by hand (no Helm) | 2a | code | sonnet | K8S | phone gets a test push, `kubectl delete pod` heals |
 | 14 | Poster: fetch feeds, dedupe in SQLite | 2a | code | haiku | PY | tests pass on fixture feeds |
 | 15 | Poster: agy writes drafts headless | 2a | code | sonnet | PY SEC | drafts are valid JSON; injected feed text is ignored |
