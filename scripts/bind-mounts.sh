@@ -43,7 +43,8 @@ print_mount() {
 }
 
 row CT NAME SOURCE TARGET MODE DISK
-for id in $(pct list | awk 'NR>1 {print $1}'); do
+ct_ids=$(pct list | awk 'NR>1 {print $1}')
+for id in $ct_ids; do
   config=$(pct config "$id")
   name=$(awk '$1 == "hostname:" {print $2}' <<<"$config")
   while read -r key value; do

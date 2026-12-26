@@ -70,6 +70,12 @@
     - name: Restart k3s now if the config changed
       ansible.builtin.meta: flush_handlers
 
+    - name: Ensure k3s is enabled and started
+      ansible.builtin.systemd_service:
+        name: k3s
+        enabled: true
+        state: started
+
     - name: Read the kubeconfig
       ansible.builtin.slurp:
         src: /etc/rancher/k3s/k3s.yaml
@@ -78,6 +84,14 @@
 
     # LEARN [SEC]: this file is a full admin login to the cluster. It stays
     # outside the repo, readable only by you.
+    - name: Ensure the kubeconfig directory exists on the Mac
+      ansible.builtin.file:
+        path: "{{ kubeconfig | dirname }}"
+        state: directory
+        mode: "0700"
+      delegate_to: localhost
+      become: false
+
     - name: Save the kubeconfig on the Mac
       ansible.builtin.copy:
         dest: "{{ kubeconfig }}"

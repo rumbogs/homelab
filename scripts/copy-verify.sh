@@ -13,6 +13,7 @@ src=${1%/} dst=${2%/}
 parent=$(dirname "$dst")
 [[ -d $src ]] || die "source is not a directory: $src"
 [[ -d $parent ]] || die "destination parent does not exist: $parent"
+[[ ! -L $dst ]] || die "destination must not be a symlink: $dst"
 echo "copy-verify: src=$src dst=$dst parent=$parent"
 
 # LEARN [SEC]: if the backup drive isn't mounted, $parent is a plain
@@ -28,6 +29,11 @@ case $fstype in
   exfat | ntfs | ntfs3 | fuseblk) ;;
   *) die "expected the exFAT/NTFS backup drive, found '$fstype'" ;;
 esac
+if [[ -e $dst ]]; then
+  dst_fstype=$(findmnt --target "$dst" -n -o "FSTYPE")
+  [[ $dst_fstype == "$fstype" ]] ||
+    die "destination is on '$dst_fstype', expected '$fstype'"
+fi
 
 # LEARN [SEC]: exFAT can't store Linux owners, groups or modes, so
 # `rsync -a` fails on every chown; NTFS drivers drop them silently or
@@ -53,5 +59,5 @@ echo "copy-verify: metadata saved to $dst.facl ($(wc -l <"$dst.facl") lines)"
 # TODO(you) [SEC]: diff flags that compare the two trees recursively and
 # only name the files that differ (photos are binary; their contents
 # can't be printed usefully). diff exits 0 when identical, 1 when not.
-diff -r -q "$src" "$dst"
+diff -r -q --no-dereference "$src" "$dst"
 echo "copy-verify: OK, $dst matches $src"

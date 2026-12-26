@@ -14,8 +14,8 @@ variable "vm_address" {
   type        = string
 
   validation {
-    condition     = can(cidrhost(var.vm_address, 0))
-    error_message = "Use CIDR notation, like 192.0.2.20/24."
+    condition     = can(cidrnetmask(var.vm_address))
+    error_message = "Use IPv4 CIDR notation, like 192.0.2.20/24."
   }
 }
 
