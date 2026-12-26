@@ -10,13 +10,16 @@ folder that needs those has to be copied as a tar file instead.
    `mkdir -p /mnt/cold && mount -o ro /dev/<partition> /mnt/cold`, then
    `findmnt /mnt/cold`.
 2. Set the names. `NEW` must not exist yet: restore next to the old folder,
-   never on top of it. `ls` must say "No such file", and the disk needs more
-   free space than `du` prints.
+   never on top of it. `ls` must say "No such file", `findmnt` must show the
+   intended data disk mounted `rw` (not the root filesystem), and the disk needs
+   more free space than `du` prints.
 
    ```sh
    BACKUP=/mnt/cold/bind-mounts/<name>
    NEW=/mnt/pve/<disk>/<name>-restored
-   ls -d "$NEW"; df -h "$(dirname "$NEW")"; du -sh "$BACKUP"
+   ls -d "$NEW"
+   findmnt --target "$(dirname "$NEW")"
+   df -h "$(dirname "$NEW")"; du -sh "$BACKUP"
    ```
 
 3. Copy the contents back:
@@ -36,18 +39,20 @@ folder that needs those has to be copied as a tar file instead.
    ```
 
 5. Verify contents, then look at owners. For an unprivileged CT they must be
-   100000 or higher:
+   100000 or higher (watch for `0:0` entries left by backup-only files not in
+   `.facl`):
 
    ```sh
-   diff -r -q "$BACKUP" "$NEW"; echo "exit=$?"
+   diff -r -q --no-dereference "$BACKUP" "$NEW"; echo "exit=$?"
    find "$NEW" -maxdepth 2 -printf '%U:%G %m %p\n' | head
    ```
 
-6. Swap it in, with the CT that uses it stopped: `pct shutdown <id>`, change the
-   host path of its `mpN` line to `$NEW` with
-   `pct set <id> --mpN "$NEW,mp=<target>"`, and `pct start <id>`. This replaces
-   the whole line, so repeat its other options (`ro=1`). Keep the old folder
-   until the service has worked for a while. After a Nextcloud restore, run
-   `occ files:scan --all`, because its database is from another moment than the
-   files.
+6. Swap it in. Check the bind-mount map first: if multiple CTs share or overlap
+   this host folder, stop and update all of them together. With the affected
+   CT(s) stopped (`pct shutdown <id>`), change the host path of each `mpN` line
+   to `$NEW` with `pct set <id> --mpN "$NEW,mp=<target>"`, and `pct start <id>`.
+   This replaces the whole line, so repeat its other options (`ro=1`). Keep the
+   old folder until the service has worked for a while. After a Nextcloud
+   restore, run `occ files:scan --all`, because its database is from another
+   moment than the files.
 7. `umount /mnt/cold` and unplug the drive.
