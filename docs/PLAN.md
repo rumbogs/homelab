@@ -82,6 +82,7 @@ Proxmox host (M70q, 32GB)
 │   ├── harness (Python)  + mcp-homelab (Python)  + Postgres
 │   └── dashboard (Python, public via Tailscale Funnel)
 ├── host dirs → VM via virtiofs: hdd-data, usb-hdd, usb-music
+├── VM assistant (later): the same harness, with command tools + Signal
 └── legacy LXCs, retired one by one as services move
 ```
 
@@ -234,6 +235,11 @@ virtiofs and Navidrome. It needs no host data.
 Python package `harness/`, raw Messages API, deployed as a Deployment with
 its own ServiceAccount.
 
+The core is general: the loop, retries, budgets and telemetry know nothing
+about monitoring. Tools, prompt, triggers and limits are passed in as
+config, and monitoring is the first set. Instances share code, never
+permissions: the one that reads logs (untrusted text) can't run commands.
+
 - **Triggers:** Alertmanager webhook (event-driven, the fix for Hermes'
   token waste) and a daily digest CronJob using the Batch API (50% off).
 - **Tools (read-only):** PromQL query, Loki query, Kubernetes get/describe/
@@ -287,16 +293,27 @@ the cost per run shows up in Grafana. Hermes keeps running in parallel.
   `[CCDV-P 1.3/6.1]`
 - Exit: Hermes' monitoring jobs are covered; decide which of its other
   jobs (CalDAV, files, memory, quizzes) to port.
+- After that, the same harness also runs as a general assistant that
+  replaces Hermes: same code, different config. It gets its own small VM,
+  because it runs commands and takes orders from a chat. It has no k3s
+  admin access, and asks the monitoring side through `mcp-homelab`.
+- Phone access through Signal, with a bridge that only makes outgoing
+  connections. It answers one account and asks before risky actions.
 
 ### Phase 7: Heavy stateful services
+
+Runs right after Navidrome (phase 21), before observability. Refresh the
+cold copies of Immich and Nextcloud just before each move. The old
+containers are stopped after a move, and deleted once phase 8 works.
 
 - Immich and Nextcloud into the cluster (Postgres via CloudNativePG, data
   via virtiofs; the UID-mapping lessons become `securityContext`).
 - Jellyfin with the iGPU: GVT-g or full iGPU passthrough to the VM, then
   the Intel GPU device plugin. Hardest part of the project.
-- Retire Caddy CT 105 and the remaining LXCs.
-- Exit: Proxmox runs only the k3s VM (plus the Hermes LXC until phase 6
-  says otherwise).
+- `orchard`, the last container without a phase of its own.
+- Retire Caddy CT 105 and the remaining LXCs, after phase 8.
+- Exit: Proxmox runs only the k3s and assistant VMs (plus the Hermes LXC
+  until phase 6 says otherwise).
 
 ### Phase 8: Backups and disaster recovery
 
