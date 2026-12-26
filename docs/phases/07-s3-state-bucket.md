@@ -85,7 +85,7 @@ All on the Mac. You run the AWS commands; the tutor doesn't.
    cd terraform/bootstrap
    BUCKET="homelab-tfstate-$(openssl rand -hex 4)"; echo "$BUCKET"
    echo "state_bucket = \"$BUCKET\"" >terraform.tfvars
-   printf 'bucket = "%s"\nregion = "eu-west-1"\n' "$BUCKET" \
+   printf 'bucket = "%s"\nregion = "eu-north-1"\n' "$BUCKET" \
      >../backend.local.hcl
    git status --short   # neither file may show up
    ```

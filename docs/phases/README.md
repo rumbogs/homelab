@@ -35,6 +35,10 @@ debugging infra needs judgment. Start it with `claude --model <model>`.
 
 Phases 01–04 don't need the server. 05–06 do, and block 07 onwards.
 
+The rows are in working order. A number is only a name, so some are out of
+sequence: the app moves (56–59, 64) run right after 21, and the old
+containers are deleted (60) only once backups work (61–63).
+
 Merged rows (08–10, 11–12) run as one session with one brief, named after
 the first number. They have about three blanks and two or three exam
 questions; the rest is written for you.
@@ -59,6 +63,12 @@ questions; the rest is written for you.
 | 19 | virtiofs mounts, read-only + ADR-0007 | 2 | code | sonnet | TF SEC | VM sees host dirs, can't write |
 | 20 | Ansible: host config (fstab, fstrim) | 2 | code | sonnet | PY | playbook is idempotent |
 | 21 | Navidrome on virtiofs | 2 | code | sonnet | K8S | music plays from the read-only mount |
+| 38 | Postgres (CloudNativePG) + ADR-0010 | 4 | code | sonnet | K8S DB | a test row survives `kubectl delete pod` |
+| 56 | Immich into the cluster | 7 | code | sonnet | K8S DB | photos load, old CT untouched |
+| 57 | Nextcloud into the cluster | 7 | code | sonnet | K8S DB | files load, old CT untouched |
+| 58 | iGPU into the VM | 7 | ops | sonnet | K8S | `/dev/dri` visible in the VM |
+| 59 | Jellyfin + GPU device plugin | 7 | code | sonnet | K8S | hardware transcode works |
+| 64 | orchard into the cluster | 7 | code | sonnet | K8S SEC | web UIs load, old CT untouched |
 | 22 | CI for infra: validate, tflint, trivy, kubeconform | 2 | code | haiku | CI | broken manifest fails the PR |
 | 23 | kube-prometheus-stack, Grafana from git | 3 | code | sonnet | OBS | dashboards load from the repo |
 | 24 | Loki, Tempo, OTel Collector | 3 | code | sonnet | OBS | logs and a trace in Grafana |
@@ -68,15 +78,14 @@ questions; the rest is written for you.
 | 28 | SLIs, burn-rate alerts, disk alert | 3 | code | sonnet | OBS CCDV-P 3.2 | alert rules pass `promtool test` |
 | 29 | Induced outage, retire CTs 109 + 101 | 3 | ops | sonnet | OBS | phone alert for a real outage |
 | 30 | Harness: API client, config, first call | 4 | code | haiku | PY | a test call logs tokens and cost |
-| 31 | The agent loop | 4 | code | haiku | CCDV-P 1.1 4.1 | loop tests pass with a fake client |
+| 31 | The agent loop, tools passed in | 4 | code | haiku | CCDV-P 1.1 4.1 | loop tests pass with a fake client and a fake tool |
 | 32 | Tools: PromQL, Loki | 4 | code | haiku | PY OBS | tools tested against fixtures |
 | 33 | Tools: Kubernetes + RBAC Role | 4 | code | sonnet | K8S CCDV-P 7.3 | `kubectl auth can-i` proves read-only |
 | 34 | Error classifier + retry | 4 | code | haiku | CCDV-P 2.1 | each error class has a test |
 | 35 | Circuit breaker | 4 | code | haiku | CCDV-P 2.1 | state transitions tested |
 | 36 | Run and daily budgets | 4 | code | haiku | CCDV-P 2.2 6.1 | a run stops at its budget |
 | 37 | Prompt caching | 4 | code | haiku | CCDV-P 6.1 | second call shows cache reads |
-| 38 | Postgres (CloudNativePG) + Alembic + ADR-0010 | 4 | code | sonnet | DB | migrations up and down |
-| 39 | Cost ledger, cost-per-task query | 4 | code | haiku | DB CCDV-P 6.1 | query matches hand math |
+| 39 | Alembic migrations, cost ledger, cost-per-task query | 4 | code | haiku | DB CCDV-P 6.1 | migrations up and down, query matches hand math |
 | 40 | Checkpoint and resume | 4 | code | haiku | CCDV-P 1.2 | a killed run resumes |
 | 41 | OTel GenAI spans + metrics | 4 | code | haiku | OBS CCDV-P 3.1 | a run is one trace in Tempo |
 | 42 | Image to GHCR, Deployment, alert webhook | 4 | code | sonnet | K8S CI | an alert starts a run |
@@ -93,11 +102,9 @@ questions; the rest is written for you.
 | 53 | Guardrails: deny rules, injection in logs | 6 | code | sonnet | SEC CCDV-P 7.1 7.2 | injected log line is ignored |
 | 54 | Model routing experiment | 6 | code | haiku | CCDV-P 1.3 6.1 | model chosen on cost per task |
 | 55 | Hermes parity decision | 6 | write | sonnet | ARCH | port list agreed |
-| 56 | Immich into the cluster | 7 | code | sonnet | K8S DB | photos load, old CT untouched |
-| 57 | Nextcloud into the cluster | 7 | code | sonnet | K8S DB | files load, old CT untouched |
-| 58 | iGPU into the VM | 7 | ops | sonnet | K8S | `/dev/dri` visible in the VM |
-| 59 | Jellyfin + GPU device plugin | 7 | code | sonnet | K8S | hardware transcode works |
-| 60 | Retire Caddy and old LXCs (deletion runbook) | 7 | ops | sonnet | SEC | Proxmox runs only the VM (+ Hermes) |
+| 65 | Assistant VM: the same harness with command tools | 6 | code | sonnet | TF SEC | it runs a command; `kubectl` from it is refused |
+| 66 | Signal chat with the assistant | 6 | code | sonnet | PY SEC | your phone gets an answer, other senders don't |
 | 61 | restic/Kopia to USB + B2 | 8 | code | sonnet | SEC | first snapshot offsite |
 | 62 | Postgres backups + k3s snapshots | 8 | code | sonnet | DB | restore of one DB works |
 | 63 | Full restore drill + runbook | 8 | ops | sonnet | SEC OBS | fresh VM serves everything |
+| 60 | Retire Caddy and old LXCs (deletion runbook) | 7 | ops | sonnet | SEC | Proxmox runs only the two VMs (+ Hermes) |

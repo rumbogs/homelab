@@ -49,6 +49,7 @@ encryption key.
 | Nomad                    | Kubernetes has Flux, RBAC and ServiceAccounts and a huge ecosystem of ready-made manifests and operators                                                                         |
 | plain LXC                | workarounds with AppArmor and config is manually duplicated across many containers                                                                                               |
 | Talos                    | maybe later, I need to be able to ssh into the machine for other services I need to run on the server, I also need to be able to debug any issues with my Kubernetes setup first |
+| k3s on the host          | saves about 0.5GB of RAM, but k3s admin access would mean root on Proxmox, both share firewall rules and upgrades, and a rebuild means reinstalling the server                   |
 
 ## Consequences
 

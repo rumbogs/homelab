@@ -112,5 +112,4 @@ write `.handoff/<brief-name>.md`:
 <questions, decisions or follow-ups. "None" if there are none>
 ```
 
-Then tell the user: "Phase done. Start a fresh Opus session with
-`claude` and run `/next-phase`."
+Then tell the user: "Phase done. Start a fresh orchestrator session and run `/next-phase`."
