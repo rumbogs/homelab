@@ -14,8 +14,11 @@ help the user finish it themselves, then hand back.
 1. Find the lowest-numbered brief in `docs/phases/` with no matching
    `.handoff/<same-name>.md`. If the user named one, use that instead.
 2. Read the brief and the files it lists. Nothing else unless needed.
-3. Tell the user in two or three lines what the phase is about, then point
-   them at the first blank. Stop and wait.
+3. Start with a short overview of the phase before any blanks or exam
+   questions: what the phase builds, what each new tool or Kubernetes/infra
+   feature does, how it works (using TypeScript/Node analogies where they
+   fit), and how it's used professionally. Then point the user at the first
+   blank (or Warm-up if the brief has one). Stop and wait.
 
 ## Rules
 

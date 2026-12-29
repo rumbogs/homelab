@@ -1,0 +1,71 @@
+# LEARN [K8S]: hand-written Deployment (no Helm). Manages a ReplicaSet that
+# keeps replicas: 1 running and recreates the pod if it crashes or is deleted.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ntfy
+  namespace: ntfy
+spec:
+  replicas: 1
+  strategy:
+    # TODO(you) [K8S]: how Kubernetes replaces the pod on updates. Choose one:
+    #   RollingUpdate   starts the new pod before stopping the old one (default)
+    #   Recreate        stops the old pod completely before starting the new one
+    # ntfy writes a SQLite file (cache.db) on a ReadWriteOnce PVC. What goes
+    # wrong if two ntfy pods open that same SQLite file at once (on one node),
+    # or try to attach the volume on two different nodes?
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ntfy
+  template:
+    metadata:
+      labels:
+        app: ntfy
+    spec:
+      containers:
+        - name: ntfy
+          image: binwiederhier/ntfy:v2.40.0
+          args: ["serve"]
+          ports:
+            - name: http
+              containerPort: 80
+          # LEARN [K8S]: readinessProbe removes the pod from Service Endpoints
+          # when it fails (stops routing traffic); livenessProbe restarts the
+          # container when it fails (recovers from deadlocks).
+          readinessProbe:
+            httpGet:
+              path: /v1/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /v1/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              # TODO(you) [K8S]: hard memory cap for the ntfy container (for
+              # example 128Mi or 256Mi). Go binaries like ntfy idle around
+              # 15-30 MiB. Pick a value and be ready to explain: what happens
+              # if ntfy exceeds this limit, why we set a CPU request without a
+              # CPU limit, and what breaks if the limit is far too low or high?
+              memory: 128Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/ntfy
+              readOnly: true
+            - name: cache
+              mountPath: /var/cache/ntfy
+      volumes:
+        - name: config
+          configMap:
+            name: ntfy-config
+        - name: cache
+          persistentVolumeClaim:
+            claimName: ntfy-cache

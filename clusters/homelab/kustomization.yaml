@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
   - flux-system
   - vars.yaml
-  - gateway-api-crds.yaml
   - infrastructure-controllers.yaml
   - infrastructure-configs.yaml
   - apps.yaml
