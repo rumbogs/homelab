@@ -1,0 +1,36 @@
+# LEARN [K8S]: Gateway defines the shared entry point (ports and TLS) in the
+# traefik namespace. Individual apps live in their own namespaces and attach
+# HTTPRoute resources to this Gateway.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: homelab-gateway
+  namespace: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: https
+      protocol: HTTPS
+      # Matches Traefik's non-root websecure entrypoint (8443); the LoadBalancer
+      # Service exposes external port 443 -> 8443.
+      port: 8443
+      hostname: "*.${INTERNAL_DOMAIN}"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: homelab-wildcard-tls
+            kind: Secret
+            group: ""
+      allowedRoutes:
+        namespaces:
+          # TODO(you) [K8S]: which namespaces may attach an HTTPRoute to this
+          # Gateway (which lives in the `traefik` namespace). Choose one:
+          #   Same      only HTTPRoutes in the `traefik` namespace
+          #   All       HTTPRoutes in any namespace in this cluster
+          #   Selector  only namespaces matching a label selector
+          # Apps like whoami (and later ntfy, Immich, Grafana) live in their
+          # own namespaces, and this is a single-tenant homelab. What happens
+          # to `apps/whoami/httproute.yaml` if you pick Same?
+          from: All

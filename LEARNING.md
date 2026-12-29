@@ -11,9 +11,9 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 
 | Tag | Where | What |
 |---|---|---|
-| SEC | `terraform/proxmox/create-token.sh` | Which path the Terraform token has power over (phase 08) |
-| K8S | `terraform/proxmox/main.tf` | How much memory the VM gets (phase 08) |
-| K8S | `ansible/k3s.yml` | Which k3s extras to turn off (phase 08) |
+| SEC | `.sops.yaml` | Which YAML keys SOPS encrypts in `*.sops.yaml` (phase 11) |
+| GITOPS | `clusters/homelab/gateway-api-crds.yaml` | Whether Flux should prune CRDs (phase 11) |
+| K8S | `infrastructure/configs/traefik/gateway.yaml` | Which namespaces may attach `HTTPRoute`s to the Gateway (phase 11) |
 
 ## LEARN
 
@@ -34,6 +34,10 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 | TF | `terraform/proxmox/main.tf` | Pinned images, thin disks, cloud-init |
 | SEC | `terraform/proxmox/versions.tf` | Token in an environment variable, `insecure` TLS |
 | K8S SEC | `ansible/k3s.yml` | Idempotent tasks, pinned install script, secrets encryption, admin kubeconfig |
+| GITOPS SEC | `clusters/homelab/` | Flux Kustomization ordering (`dependsOn`, `wait`), SOPS decryption, `postBuild.substituteFrom` |
+| K8S | `infrastructure/controllers/` | Flux `HelmRepository` + `HelmRelease` for MetalLB, cert-manager, Traefik |
+| K8S SEC | `infrastructure/configs/` | MetalLB `IPAddressPool`/`L2Advertisement`, cert-manager `ClusterIssuer`, Traefik `Gateway` |
+| K8S | `apps/whoami/httproute.yaml` | Cross-namespace `HTTPRoute` attaching to a shared `Gateway` |
 
 ## Done
 
@@ -46,3 +50,4 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 | SEC | Cold copy of bind-mounted data, verified with diff (phase 05) | 2026-12-23 |
 | SEC | Bind mount map and restore runbook (phase 06, restore not run yet) | 2026-12-23 |
 | TF | S3 state bucket, state lock, drift, ADR-0002 (phase 07) | 2026-12-25 |
+| TF K8S SEC | k3s VM from code, Proxmox token, Ansible k3s, VM replace (phase 08) | 2026-12-26 |

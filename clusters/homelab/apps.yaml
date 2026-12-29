@@ -1,0 +1,25 @@
+# LEARN [GITOPS]: apps reconcile only after infrastructure-configs (Gateway,
+# ClusterIssuer, MetalLB pool) are ready.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps
+  prune: true
+  dependsOn:
+    - name: infrastructure-configs
+    - name: cluster-vars
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-vars

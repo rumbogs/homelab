@@ -1,0 +1,18 @@
+# Example template for clusters/homelab/vars/cluster-vars.sops.yaml.
+# Copy to clusters/homelab/vars/cluster-vars.sops.yaml, fill in real values,
+# and encrypt in place with `sops -e -i` before committing.
+# Never commit the unencrypted file (check_private blocks real LAN IPs).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cluster-vars
+  namespace: flux-system
+type: Opaque
+stringData:
+  # Free LAN IP range outside the router DHCP pool and outside .200-.211
+  # (legacy containers still hold .200-.211 until phase 60).
+  METALLB_IP_RANGE: "192.0.2.220-192.0.2.230"
+  # One address inside METALLB_IP_RANGE dedicated to the Traefik Gateway.
+  TRAEFIK_IP: "192.0.2.220"
+  # Internal LAN domain used by your local DNS / Blocky (for example: lan).
+  INTERNAL_DOMAIN: "lan"

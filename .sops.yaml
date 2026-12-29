@@ -1,0 +1,16 @@
+# LEARN [SEC]: SOPS encrypts matching files before commit, using the age public
+# key below. Only someone with the matching private key (on your Mac and in the
+# cluster's sops-age Secret) can decrypt them.
+creation_rules:
+  - path_regex: .*\.sops\.yaml$
+    # TODO(you) [SEC]: which YAML keys SOPS encrypts in *.sops.yaml files.
+    # Choose one:
+    #   ^(data|stringData)$   encrypt only Secret payloads; metadata stays readable
+    #   ^metadata$            encrypt only names/labels; Secret payloads stay plain
+    #   .*                    encrypt every key, including apiVersion, kind, name
+    # Flux needs to see a manifest's structure cleanly in diffs, and the secret
+    # values live under data or stringData. Which one keeps secrets encrypted
+    # without making git diffs unreadable?
+    encrypted_regex: ^(data|stringData)$
+    # Replace this placeholder with your age public key in runbook step 2.
+    age: age1pq1z5p9xvqzvwf0nj4u2qz59q6kgva8cvuvtsnc26u8mfzphlzxlnjmwfxp9g45sujljqhkuval2c9j5982tc2y2wx4tsfg3qzmn55ukhqhnzhfydlqwuhqqlg6x0un5mdysrez4sgfwg4aj9n8te28hcv2fcdthj5pjdeg05cznmtpg9eswtdlr8xf6a2syjua8tttlqkvrd3uenwc3jaumry6tr5r6xfcqatj5rqdntrdf3cqpamfnr6ccnxqj8gwg6gdken8q0n34zv904tnfyw7w6gm6kq4k45q9p958ryxtzrl6972cf558sfxu0vz5w58sa5uvf9fj4jvp4pcwq7fny8qttp6a965qaj7899kfta5dytgzehc536rnmruju2ydn4pep6e58dc3j3sra3978m5nmmvvypphjwq988q5kujspe3dwvnv2crcz79tsl5s5e3escr945f5y5urdr40gdy57pfntpe7sqg2x6vjntnefpnz9jnapwx4jcg4fuwry6d59xapa2fynau6esqq79ndgedlww3rq9wl6e9knwu50rlwkkfe3gke393n9ys9erjzre85vt0sryam72dkkehut0qfvf2nqyuva2x2c5ylvuskyjctmfn8dws7qtgkvxruh460g5ytxrazx8s8p9qvfactt24twe305uqjc86xfmmjj4n6cey2wd33qz35x3l6dzmhfp6zly3v36e2yzgtydu5ca2ry6nkrpqsmjj4cp5vfndlsadnwnh4z9t2qxc5s8l30q5pvjj8es588mr02d3f89mglw5sz6rvpktsde8z5v55knhq7g0xxtm7kcs7ka2695x2upgx8dhv96ym2y3vkn4xatmpyzhex5ypfquwggvdl65nxe2yh8n9jq05q07u730m7qrwuntfrt5jwd0yuaqn34mr94g3pvxg7ufgd0p647ju4x950kgxhhk4450z205u3m9xwa2y8e8g7dfhytfq4jmxjgpfxs3mwgvjmj3d09g27rnatyw25r56dfjex6nc0ntkjm2fdrxwevp6em39s2ch0vls4m2ucumakkwkkxy2rzf5ug6w5qg6xvrxc3zyddvrgcs5xh7glda4fey8gzhkpgc3gwczdf2pdtequyrj7rmyfxxhjl3elv2rq7gzd85wj4w93u5uaktksrnyrdued2ehyr93wp9zqtz8839kukyx58zcddpg2yjkxqvqxty5hrdc6a9wxq0syq8aduxjecg2kfy0y84pzqfsf7rgfjt5kvacphemw7jvpy4pam2gqay3g3zyeg3uytrrwnf3szzfxpp4wam9gf9fyq07eyy6x9efhz4hsjdkeruc2dhca934w53ec2zw0u75jngdsfly4d740vpnhfcw8py5xt7l23e56cwz3qy626yty07wm98v2cu2sddece6s3z9nrflweh65xkrjqevha48f3fk4jn0ze6wedwd9yaf2hzgremqelm3zn9xvzava6snw22e4elngddg2zsrzggpy92gm73zcrd9v2e7zmv5nvudg62qa3fgfnnesjn4vmsaxf3y4appztr669qs4jq3yhu4xg840vkzx8fxrna252nx9xnw3dmfptqk5wmrjhhnf2ngvz39t3dhl2uq6p64hhse94t02530938k02cpsxgn8f5t5ctfp87qegxeqrp7yd56zz2tjjavw66xx5azdeqrswemrx9gq90gd2rerxjlm9dxeljpf7sq964fh0kpkjtteaclk35qyx0v9h77zln269072fezjuf5rerrqxt95j4yx4kxw2nxskd968gzrs7up27d265tglhdelcuuexj4ydynex3t2rrmew0ffz644qgvqepmsrk5le4cu8y6khhgpfcvpf45akfudee4gv9umvqjm7vxqhutsu6wg46kmthr520jfxt
