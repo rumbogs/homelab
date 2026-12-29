@@ -11,9 +11,11 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 
 | Tag | Where | What |
 |---|---|---|
-| SEC | `.sops.yaml` | Which YAML keys SOPS encrypts in `*.sops.yaml` (phase 11) |
-| GITOPS | `clusters/homelab/gateway-api-crds.yaml` | Whether Flux should prune CRDs (phase 11) |
-| K8S | `infrastructure/configs/traefik/gateway.yaml` | Which namespaces may attach `HTTPRoute`s to the Gateway (phase 11) |
+| K8S | `infrastructure/configs/storage/local-path-retain.yaml` | StorageClass `reclaimPolicy` (`Retain` vs `Delete`) (phase 13) |
+| K8S | `apps/ntfy/pvc.yaml` | PVC `accessModes` for local node storage (phase 13) |
+| K8S | `apps/ntfy/deployment.yaml` | Deployment `strategy.type` for a SQLite PVC (phase 13) |
+| K8S | `apps/ntfy/deployment.yaml` | Container memory limit and OOMKill trade-off (phase 13) |
+| K8S | `apps/ntfy/service.yaml` | Service `type` behind the shared Traefik Gateway (phase 13) |
 
 ## LEARN
 
@@ -31,13 +33,14 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 | TF SEC | `terraform/bootstrap/main.tf` | `prevent_destroy`, plain-text secrets in state |
 | TF | `terraform/bootstrap/tests/state_bucket.tftest.hcl` | Testing with a mocked provider |
 | SEC | `terraform/proxmox/create-token.sh` | Proxmox ACLs, why the token can't delete images |
-| TF | `terraform/proxmox/main.tf` | Pinned images, thin disks, cloud-init |
+| TF | `terraform/proxmox/main.tf` | Pinned images, thin disks, cloud-init, `prevent_destroy` |
 | SEC | `terraform/proxmox/versions.tf` | Token in an environment variable, `insecure` TLS |
 | K8S SEC | `ansible/k3s.yml` | Idempotent tasks, pinned install script, secrets encryption, admin kubeconfig |
 | GITOPS SEC | `clusters/homelab/` | Flux Kustomization ordering (`dependsOn`, `wait`), SOPS decryption, `postBuild.substituteFrom` |
 | K8S | `infrastructure/controllers/` | Flux `HelmRepository` + `HelmRelease` for MetalLB, cert-manager, Traefik |
-| K8S SEC | `infrastructure/configs/` | MetalLB `IPAddressPool`/`L2Advertisement`, cert-manager `ClusterIssuer`, Traefik `Gateway` |
+| K8S SEC | `infrastructure/configs/` | MetalLB `IPAddressPool`/`L2Advertisement`, cert-manager `ClusterIssuer`, Traefik `Gateway`, `local-path-retain` StorageClass |
 | K8S | `apps/whoami/httproute.yaml` | Cross-namespace `HTTPRoute` attaching to a shared `Gateway` |
+| K8S | `apps/ntfy/` | Hand-written ConfigMap, PVC, Deployment probes/resources, Service, HTTPRoute |
 
 ## Done
 
@@ -51,3 +54,4 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 | SEC | Bind mount map and restore runbook (phase 06, restore not run yet) | 2026-12-23 |
 | TF | S3 state bucket, state lock, drift, ADR-0002 (phase 07) | 2026-12-25 |
 | TF K8S SEC | k3s VM from code, Proxmox token, Ansible k3s, VM replace (phase 08) | 2026-12-26 |
+| GITOPS K8S SEC | Flux, SOPS/age, MetalLB, Traefik Gateway, cert-manager, ADRs 0003–0006 (phase 11–12) | 2026-12-29 |

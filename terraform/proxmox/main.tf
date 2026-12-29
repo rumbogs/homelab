@@ -28,6 +28,13 @@ resource "proxmox_virtual_environment_vm" "k3s" {
   # The guest agent isn't installed, so don't wait for it on destroy.
   stop_on_destroy = true
 
+  # LEARN [TF]: once workloads store state on the VM disk (starting with ntfy
+  # in phase 13), prevent_destroy blocks any Terraform plan that would replace
+  # or destroy the VM by accident.
+  lifecycle {
+    prevent_destroy = true
+  }
+
   cpu {
     cores = 4
     # The VM sees the real CPU. Fine with one host: "host" only gets in the

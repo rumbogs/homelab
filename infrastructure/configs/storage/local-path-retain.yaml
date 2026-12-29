@@ -1,0 +1,18 @@
+# LEARN [K8S]: k3s's built-in local-path StorageClass uses reclaimPolicy: Delete,
+# which wipes the underlying folder on the VM disk when a PVC is removed. This
+# second StorageClass uses the same k3s provisioner with a safer policy for
+# stateful apps.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-path-retain
+provisioner: rancher.io/local-path
+# TODO(you) [K8S]: what happens to the PersistentVolume and its directory on
+# the VM disk if a PVC using this StorageClass is deleted (for example, if Flux
+# prunes an app folder). Choose one:
+#   Retain   keep the PV (status: Released) and leave the files on disk
+#   Delete   delete the PV and wipe the directory on the VM disk
+# Data safety rule 3 says deleting a PVC or an app from git must never delete
+# files. Which policy enforces that?
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer

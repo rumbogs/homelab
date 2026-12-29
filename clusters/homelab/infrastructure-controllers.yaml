@@ -14,7 +14,6 @@ spec:
   prune: true
   wait: true
   dependsOn:
-    - name: gateway-api-crds
     - name: cluster-vars
   decryption:
     provider: sops

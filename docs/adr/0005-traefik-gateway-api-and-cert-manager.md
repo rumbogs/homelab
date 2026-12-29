@@ -31,5 +31,7 @@ with a `ClusterIssuer` backed by Caddy's imported root CA.
   while each app owns its own `HTTPRoute` in its own namespace.
 - Importing Caddy's existing root CA lets devices trust cluster HTTPS without
   re-trusting a new CA.
-- Gateway API CRDs must be installed and kept with `prune: false` so Flux never
-  accidentally deletes them.
+- k3s v1.37+ bundles the Gateway API CRDs via its `gateway-api-crd` chart with
+  a `safe-upgrades` admission policy; letting k3s own those CRDs exclusively
+  (pinned via `k3s_version` in `ansible/k3s.yml`) avoids dual-manager conflicts
+  with Flux.

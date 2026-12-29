@@ -1,0 +1,22 @@
+# LEARN [K8S]: PersistentVolumeClaim requests durable storage from
+# local-path-retain so ntfy's SQLite message cache survives pod restarts and
+# isn't wiped if Flux ever prunes this app.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ntfy-cache
+  namespace: ntfy
+spec:
+  storageClassName: local-path-retain
+  accessModes:
+    # TODO(you) [K8S]: how nodes may mount this volume. Choose one:
+    #   ReadWriteOnce   mounted read-write by a single node
+    #   ReadOnlyMany    mounted read-only by many nodes
+    #   ReadWriteMany   mounted read-write by many nodes at once
+    # local-path-retain creates a directory on one node's disk, and ntfy writes
+    # its SQLite cache.db there. Which access mode fits local disk storage that
+    # needs writes?
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

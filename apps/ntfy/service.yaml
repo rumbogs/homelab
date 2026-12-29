@@ -1,0 +1,22 @@
+# LEARN [K8S]: Service gives ntfy a stable cluster-internal DNS name
+# (ntfy.ntfy.svc.cluster.local) and virtual IP that survive pod recreation.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ntfy
+  namespace: ntfy
+spec:
+  # TODO(you) [K8S]: how this Service is exposed. Choose one:
+  #   ClusterIP      internal-only cluster IP; Traefik routes to it via HTTPRoute
+  #   NodePort       opens a high port (30000-32767) directly on the VM
+  #   LoadBalancer   requests a dedicated LAN IP from MetalLB
+  # External HTTPS traffic already enters through Traefik's LoadBalancer Service
+  # and homelab-gateway. What gets wasted or bypassed if every app asks for its
+  # own LoadBalancer?
+  type: ClusterIP
+  selector:
+    app: ntfy
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

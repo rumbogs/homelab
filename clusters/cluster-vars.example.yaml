@@ -14,5 +14,6 @@ stringData:
   METALLB_IP_RANGE: "192.0.2.220-192.0.2.230"
   # One address inside METALLB_IP_RANGE dedicated to the Traefik Gateway.
   TRAEFIK_IP: "192.0.2.220"
-  # Internal LAN domain used by your local DNS / Blocky (for example: lan).
-  INTERNAL_DOMAIN: "lan"
+  # Two-label internal domain used by local DNS / Blocky (for example: home.internal).
+  # Must have at least two labels: RFC 6125 rejects single-label wildcards like *.internal.
+  INTERNAL_DOMAIN: "home.internal"
