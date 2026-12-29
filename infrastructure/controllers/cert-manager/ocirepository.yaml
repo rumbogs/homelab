@@ -1,0 +1,16 @@
+# LEARN [GITOPS]: Flux OCIRepository + HelmRelease chartRef is the current GA
+# pattern for OCI-published Helm charts. cert-manager publishes charts directly
+# to Quay.io OCI as its primary source of truth.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: cert-manager
+  namespace: cert-manager
+spec:
+  interval: 12h
+  url: oci://quay.io/jetstack/charts/cert-manager
+  layerSelector:
+    mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+    operation: copy
+  ref:
+    tag: "v1.22.0"

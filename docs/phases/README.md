@@ -108,3 +108,12 @@ questions; the rest is written for you.
 | 62 | Postgres backups + k3s snapshots | 8 | code | sonnet | DB | restore of one DB works |
 | 63 | Full restore drill + runbook | 8 | ops | sonnet | SEC OBS | fresh VM serves everything |
 | 60 | Retire Caddy and old LXCs (deletion runbook) | 7 | ops | sonnet | SEC | Proxmox runs only the two VMs (+ Hermes) |
+
+## Nice to have (after phase 60)
+
+Once the single-node cluster, backups, and CT retirement are complete, an
+optional capstone phase exercises multi-node Kubernetes on the same host:
+
+| # | Phase | Plan | Kind | Tutor | Tags | Done when |
+|---|---|---|---|---|---|---|
+| 67 | Second k3s worker VM (two-node arch) | — | code | sonnet | TF K8S | two nodes `Ready`; drain moves a pod, `RWO` volume-attach behavior observed |

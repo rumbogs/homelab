@@ -48,11 +48,21 @@ folder that needs those has to be copied as a tar file instead.
    ```
 
 6. Swap it in. Check the bind-mount map first: if multiple CTs share or overlap
-   this host folder, stop and update all of them together. With the affected
-   CT(s) stopped (`pct shutdown <id>`), change the host path of each `mpN` line
-   to `$NEW` with `pct set <id> --mpN "$NEW,mp=<target>"`, and `pct start <id>`.
-   This replaces the whole line, so repeat its other options (`ro=1`). Keep the
-   old folder until the service has worked for a while. After a Nextcloud
-   restore, run `occ files:scan --all`, because its database is from another
-   moment than the files.
+   this host folder, stop all affected CTs together (`pct shutdown <id>`).
+   Update each `mpN` line with `pct set <id> --mpN "<host-path>,mp=<target>"`,
+   repeating its other options (`ro=1`), then `pct start <id>`:
+   - For a CT that mounted the exact restored folder, set `<host-path>` to
+     `$NEW`.
+   - For a CT that mounted a **subdirectory** of the restored folder (for
+     example `<old>/photos`), preserve its relative subpath and point it at
+     `$NEW/<subpath>`, not `$NEW` — pointing it at `$NEW` would break its paths
+     and expose sibling folders.
+   - For a CT that mounted an **ancestor** directory of the restored folder
+     (for example `/mnt/pve/<disk>` while you restored one child folder to a
+     sibling `$NEW`), handle it separately: either leave the ancestor mount
+     alone until you swap the restored folder into the original path (after
+     verifying), or update that CT's configuration intentionally.
+   Keep the old folder until the service has worked for a while. After a
+   Nextcloud restore, run `occ files:scan --all`, because its database is from
+   another moment than the files.
 7. `umount /mnt/cold` and unplug the drive.

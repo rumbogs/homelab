@@ -322,6 +322,14 @@ containers are stopped after a move, and deleted once phase 8 works.
 - `TODO(you) [SEC] [OBS]`: run a full restore drill on a fresh VM and
   write the runbook. A backup that was never restored is not a backup.
 
+### Nice to have (after phase 8 and CT retirement)
+
+- Provision a second k3s worker VM via Terraform and join it with Ansible
+  (`k3s-agent`) to exercise a two-node architecture on the M70q: scheduling,
+  node taints/tolerations, cordoning and draining a node for maintenance,
+  and seeing `ReadWriteOnce` volume attachment and MetalLB speaker failover
+  across nodes.
+
 ## Costs
 
 | Item | Monthly |

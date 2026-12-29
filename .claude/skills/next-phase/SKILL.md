@@ -35,6 +35,12 @@ brief or handoff names.
 
 - Take the next row in `docs/phases/README.md`. If it needs the server
   and STATE.md says there's no access, take the next row that doesn't.
+- Before writing any boilerplate, manifests, or runbook steps, check the
+  latest stable version and current official docs for every library,
+  framework, Helm chart, provider, container image, or CLI tool the phase
+  introduces or configures. Use the Context7 MCP first when docs are
+  available there, and fall back to web search otherwise. Pin current
+  versions and avoid deprecated config keys or legacy repositories.
 - Write the boilerplate and the `...` blanks. Each blank is one
   expression or line, with the API explained in a comment above it, and
   must fail until filled. `TODO(you) [TAG]` on every blank.
