@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example Engineering Blog</title>
+    <link>https://blog.example.com/</link>
+    <description>Notes on infrastructure and Python</description>
+    <item>
+      <title>Zero-downtime SQLite backups</title>
+      <link>https://blog.example.com/posts/sqlite-backups/?utm_source=rss&amp;utm_medium=feed#comments</link>
+      <guid isPermaLink="false">blog-post-101</guid>
+      <pubDate>Tue, 29 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Using the SQLite online backup API on a single-node server.</description>
+    </item>
+    <item>
+      <title>Ask Example: Homelab storage tips</title>
+      <link>https://news.example.org/item?id=42&amp;utm_campaign=daily</link>
+      <guid>https://news.example.org/item?id=42</guid>
+      <pubDate>Tue, 29 Dec 2026 10:00:00 GMT</pubDate>
+      <description>Thread comparing virtiofs and NFS for read-only media mounts.</description>
+    </item>
+    <item>
+      <title>Short release note without link</title>
+      <guid isPermaLink="false">tag:blog.example.com,2026:note-7</guid>
+      <pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
+      <description>Maintenance window completed with zero errors.</description>
+    </item>
+  </channel>
+</rss>

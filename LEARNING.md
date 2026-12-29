@@ -11,11 +11,7 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 
 | Tag | Where | What |
 |---|---|---|
-| K8S | `infrastructure/configs/storage/local-path-retain.yaml` | StorageClass `reclaimPolicy` (`Retain` vs `Delete`) (phase 13) |
-| K8S | `apps/ntfy/pvc.yaml` | PVC `accessModes` for local node storage (phase 13) |
-| K8S | `apps/ntfy/deployment.yaml` | Deployment `strategy.type` for a SQLite PVC (phase 13) |
-| K8S | `apps/ntfy/deployment.yaml` | Container memory limit and OOMKill trade-off (phase 13) |
-| K8S | `apps/ntfy/service.yaml` | Service `type` behind the shared Traefik Gateway (phase 13) |
+| — | — | None open (next phase prepares after PR #16 merges) |
 
 ## LEARN
 
@@ -41,6 +37,8 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 | K8S SEC | `infrastructure/configs/` | MetalLB `IPAddressPool`/`L2Advertisement`, cert-manager `ClusterIssuer`, Traefik `Gateway`, `local-path-retain` StorageClass |
 | K8S | `apps/whoami/httproute.yaml` | Cross-namespace `HTTPRoute` attaching to a shared `Gateway` |
 | K8S | `apps/ntfy/` | Hand-written ConfigMap, PVC, Deployment probes/resources, Service, HTTPRoute |
+| PY | `digest/src/digest/` | `FeedItem` dataclass, `feedparser` RSS/Atom normalization + encoding/base URI, `httpx.Client` timeouts/redirects, SQLite `PRIMARY KEY` schema |
+| PY | `digest/tests/` | Fixture RSS/Atom feeds, `httpx.MockTransport` without network, `tmp_path` SQLite tests |
 
 ## Done
 
@@ -55,3 +53,5 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 | TF | S3 state bucket, state lock, drift, ADR-0002 (phase 07) | 2026-12-25 |
 | TF K8S SEC | k3s VM from code, Proxmox token, Ansible k3s, VM replace (phase 08) | 2026-12-26 |
 | GITOPS K8S SEC | Flux, SOPS/age, MetalLB, Traefik Gateway, cert-manager, ADRs 0003–0006 (phase 11–12) | 2026-12-29 |
+| K8S | ntfy by hand (Retain PVC, Recreate, probes, strict HTTPS, phone push) (phase 13) | 2026-12-29 |
+| PY | Digest: fetch feeds, URL canonicalization, SQLite dedupe (phase 14) | 2026-12-30 |

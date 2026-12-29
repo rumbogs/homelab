@@ -89,10 +89,34 @@ its description.
 4. Cover every file in the diff. No private info (see Rules). Then show
    the user the PR link.
 
+## Code review
+
+After the PR is open and its description is written, spawn read-only code
+review subagents (in parallel, scoped to `gh pr diff` and the surrounding
+codebase) to review the PR across four lenses:
+
+1. **Correlation with existing code & conventions:** how the new code fits
+   with existing modules, patterns, naming, error handling, tests, and repo
+   conventions.
+2. **Best practices:** idiomatic Python/Terraform/Kubernetes/CI usage,
+   security and data-safety hygiene, and avoiding deprecated APIs.
+3. **Overengineering:** unnecessary abstractions, redundant logic, unused
+   knobs, or code that is more complex than the phase needs.
+4. **Missed edge cases:** boundary inputs, partial failures, idempotency,
+   concurrency/state bugs, and error paths not covered by tests.
+
+Synthesize the subagents' reports into a concise list for the user (drop
+style nitpicks already enforced by linters; separate real issues from
+optional improvements). Never edit the user's code yourself — let them
+decide what to fix now (guiding them under Rules and re-running Check and
+updating the PR description if the diff changes) and what to defer to
+"For the orchestrator" in the handoff.
+
 ## Finish
 
-When the brief's "Done when" is met and the PR description is written,
-write `.handoff/<brief-name>.md`:
+When the brief's "Done when" is met, the PR description is written, and the
+code review findings are resolved or deferred, write
+`.handoff/<brief-name>.md`:
 
 ```markdown
 # Handoff: <brief name>

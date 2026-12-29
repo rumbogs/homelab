@@ -55,10 +55,10 @@ questions; the rest is written for you.
 | 08–10 | k3s VM from code: Proxmox provider, API token, cloud-init, Ansible k3s install | 2 | code | sonnet | TF K8S SEC | `kubectl get nodes` from the Mac |
 | 11–12 | Flux + SOPS/age, then MetalLB, Traefik Gateway, cert-manager + ADRs 0003–0006 | 2 | code | sonnet | GITOPS K8S SEC | a push deploys a test page on HTTPS, trusted cert |
 | 13 | ntfy by hand (no Helm) | 2a | code | sonnet | K8S | phone gets a test push, `kubectl delete pod` heals |
-| 14 | Poster: fetch feeds, dedupe in SQLite | 2a | code | haiku | PY | tests pass on fixture feeds |
-| 15 | Poster: agy writes drafts headless | 2a | code | sonnet | PY SEC | drafts are valid JSON; injected feed text is ignored |
-| 16 | Poster: Buffer drafts + ntfy notice | 2a | code | haiku | PY | a draft appears in Buffer, the phone is notified |
-| 17 | Poster image to GHCR, CronJob | 2a | code | sonnet | K8S CI | the daily run drafts without the Mac |
+| 14 | Digest: fetch feeds, dedupe in SQLite | 2a | code | haiku | PY | tests pass on fixture feeds |
+| 15 | Digest: agy generates draft ideas headless | 2a | code | sonnet | PY SEC | drafts are valid JSON; injected feed text is ignored |
+| 16 | Digest: save private drafts + ntfy notice | 2a | code | haiku | PY | private drafts saved for review, phone is notified |
+| 17 | Digest image to GHCR, CronJob | 2a | code | sonnet | K8S CI | the daily digest runs without the Mac |
 | 18 | Import two LXCs, read the drift | 2 | code | sonnet | TF | `plan` shows no changes |
 | 19 | virtiofs mounts, read-only + ADR-0007 | 2 | code | sonnet | TF SEC | VM sees host dirs, can't write |
 | 20 | Ansible: host config (fstab, fstrim) | 2 | code | sonnet | PY | playbook is idempotent |
