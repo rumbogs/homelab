@@ -8,12 +8,34 @@ set -euo pipefail
 
 die() { echo "copy-verify: ERROR: $*" >&2; exit 1; }
 
+# Strip repeated trailing `/` and `/.` components without resolving symlinks
+# so spellings like `link//` or `link/.` cannot slip past `-L "$dst"`.
+normalize_path() {
+  local p=$1
+  while [[ $p != "/" ]]; do
+    if [[ $p == */ ]]; then
+      p=${p%/}
+    elif [[ $p == */. ]]; then
+      p=${p%/.}
+    else
+      break
+    fi
+  done
+  printf '%s\n' "${p:-/}"
+}
+
 [[ $# -eq 2 ]] || die "usage: copy-verify.sh <source dir> <destination dir>"
-src=${1%/} dst=${2%/}
+src=$(normalize_path "$1")
+dst=$(normalize_path "$2")
+[[ $dst != "/" && $dst != "." && $dst != ".." && $dst != ../* && $dst != */.. && $dst != */../* ]] ||
+  die "destination must be a concrete path (no '..' or root): $2"
 parent=$(dirname "$dst")
+facl="$dst.facl"
 [[ -d $src ]] || die "source is not a directory: $src"
 [[ -d $parent ]] || die "destination parent does not exist: $parent"
 [[ ! -L $dst ]] || die "destination must not be a symlink: $dst"
+[[ ! -L $facl ]] || die "metadata path must not be a symlink: $facl"
+[[ ! -d $facl ]] || die "metadata path must not be a directory: $facl"
 echo "copy-verify: src=$src dst=$dst parent=$parent"
 
 # LEARN [SEC]: if the backup drive isn't mounted, $parent is a plain
@@ -29,10 +51,11 @@ case $fstype in
   exfat | ntfs | ntfs3 | fuseblk) ;;
   *) die "expected the exFAT/NTFS backup drive, found '$fstype'" ;;
 esac
+parent_mount=$(findmnt --target "$parent" -n -o TARGET)
 if [[ -e $dst ]]; then
-  dst_fstype=$(findmnt --target "$dst" -n -o "FSTYPE")
-  [[ $dst_fstype == "$fstype" ]] ||
-    die "destination is on '$dst_fstype', expected '$fstype'"
+  dst_mount=$(findmnt --target "$dst" -n -o TARGET)
+  [[ $dst_mount == "$parent_mount" ]] ||
+    die "destination is mounted at '$dst_mount', expected '$parent_mount'"
 fi
 
 # LEARN [SEC]: exFAT can't store Linux owners, groups or modes, so
@@ -51,13 +74,16 @@ echo "copy-verify: rsync done"
 # of every file, recursively, with paths relative to $src, so
 # `cd <restored dir> && setfacl --restore=FILE` can put them back.
 # `getfacl` prints them; check `getfacl -h` for the recursive flag.
-(cd "$src" && getfacl -R -n .) >"$dst.facl"
-echo "copy-verify: metadata saved to $dst.facl ($(wc -l <"$dst.facl") lines)"
+[[ ! -L $facl ]] || die "metadata path must not be a symlink: $facl"
+(cd "$src" && getfacl -R -n .) >"$facl"
+echo "copy-verify: metadata saved to $facl ($(wc -l <"$facl") lines)"
 
 # LEARN [SEC]: rsync's exit code says the transfer finished, not that the
 # copy is right. Only reading every byte on both sides proves that.
+# Trailing slashes let a symlinked $src directory match rsync's behavior while
+# `--no-dereference` still compares symlinks inside the trees without following them.
 # TODO(you) [SEC]: diff flags that compare the two trees recursively and
 # only name the files that differ (photos are binary; their contents
 # can't be printed usefully). diff exits 0 when identical, 1 when not.
-diff -r -q --no-dereference "$src" "$dst"
+diff -r -q --no-dereference "$src/" "$dst/"
 echo "copy-verify: OK, $dst matches $src"
