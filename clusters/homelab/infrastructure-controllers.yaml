@@ -1,0 +1,26 @@
+# LEARN [GITOPS]: controllers (MetalLB, cert-manager, Traefik) install first
+# with wait: true so their CRDs and webhooks are ready before configs apply.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infrastructure-controllers
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./infrastructure/controllers
+  prune: true
+  wait: true
+  dependsOn:
+    - name: gateway-api-crds
+    - name: cluster-vars
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-vars

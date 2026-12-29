@@ -1,0 +1,34 @@
+# LEARN [K8S]: Traefik runs in Gateway API mode (legacy Ingress disabled).
+# We set gateway.enabled: false here so infrastructure/configs/traefik/gateway.yaml
+# owns the Gateway resource and its cert-manager TLS annotations.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: traefik
+  namespace: traefik
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: traefik
+      version: "43.4.0"
+      sourceRef:
+        kind: HelmRepository
+        name: traefik
+        namespace: traefik
+      interval: 12h
+  values:
+    providers:
+      kubernetesIngress:
+        enabled: false
+      kubernetesCRD:
+        enabled: false
+      kubernetesGateway:
+        enabled: true
+    gateway:
+      enabled: false
+    gatewayClass:
+      enabled: true
+    service:
+      annotations:
+        metallb.io/loadBalancerIPs: "${TRAEFIK_IP}"

@@ -1,0 +1,11 @@
+# LEARN [SEC]: ClusterIssuer signs TLS certificates for the whole cluster using
+# the root CA stored in the homelab-ca-key-pair Secret (in cert-manager namespace).
+# Importing Caddy's existing root CA means devices that already trust Caddy's CA
+# automatically trust certs issued by this ClusterIssuer.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: homelab-ca
+spec:
+  ca:
+    secretName: homelab-ca-key-pair

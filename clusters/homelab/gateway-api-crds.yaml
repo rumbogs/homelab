@@ -1,0 +1,34 @@
+# LEARN [GITOPS]: installs the Kubernetes Gateway API standard CRDs from the
+# pinned upstream tag, using sparseCheckout so Flux only fetches the CRD folder.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: gateway-api
+  namespace: flux-system
+spec:
+  interval: 12h
+  url: https://github.com/kubernetes-sigs/gateway-api
+  ref:
+    tag: v1.4.1
+  sparseCheckout:
+    - config/crd/standard
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gateway-api-crds
+  namespace: flux-system
+spec:
+  interval: 1h
+  sourceRef:
+    kind: GitRepository
+    name: gateway-api
+  path: ./config/crd/standard
+  # TODO(you) [GITOPS]: whether Flux should delete these CRDs if this
+  # Kustomization is ever removed or renamed. Choose true or false.
+  # Deleting a CRD in Kubernetes cascade-deletes every custom resource of that
+  # type in the cluster (every Gateway and HTTPRoute). On normal app
+  # Kustomizations, prune is true so removed manifests are cleaned up. What
+  # should it be for CRDs?
+  prune: false
+  wait: true
