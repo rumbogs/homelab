@@ -12,6 +12,7 @@ die() { echo "copy-verify: ERROR: $*" >&2; exit 1; }
 # so spellings like `link//` or `link/.` cannot slip past `-L "$dst"`.
 normalize_path() {
   local p=$1
+  [[ -n $p ]] || return 1
   while [[ $p != "/" ]]; do
     if [[ $p == */ ]]; then
       p=${p%/}
@@ -20,11 +21,14 @@ normalize_path() {
     else
       break
     fi
+    [[ -n $p ]] || { p="/"; break; }
   done
-  printf '%s\n' "${p:-/}"
+  printf '%s\n' "$p"
 }
 
 [[ $# -eq 2 ]] || die "usage: copy-verify.sh <source dir> <destination dir>"
+[[ -n $1 ]] || die "source must not be empty"
+[[ -n $2 ]] || die "destination must not be empty"
 src=$(normalize_path "$1")
 dst=$(normalize_path "$2")
 [[ $dst != "/" && $dst != "." && $dst != ".." && $dst != ../* && $dst != */.. && $dst != */../* ]] ||
