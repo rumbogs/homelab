@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example Tech Aggregator</title>
+  <id>urn:uuid:00000000-0000-0000-0000-000000000001</id>
+  <updated>2026-12-29T12:00:00Z</updated>
+  <entry>
+    <title>Zero-downtime SQLite backups (syndicated)</title>
+    <link rel="alternate" href="HTTPS://BLOG.EXAMPLE.COM/posts/sqlite-backups?ref=atom"/>
+    <id>urn:uuid:11111111-2222-3333-4444-555555555555</id>
+    <updated>2026-12-29T09:30:00Z</updated>
+    <summary>Syndicated link to the SQLite backup article.</summary>
+  </entry>
+  <entry>
+    <title>Ask Example: WireGuard mesh notes</title>
+    <link rel="alternate" href="https://news.example.org/item?id=99&amp;fbclid=abc123"/>
+    <id>tag:news.example.org,2026:item-99</id>
+    <updated>2026-12-29T11:30:00Z</updated>
+    <summary>Comparing hub-and-spoke vs mesh topologies.</summary>
+  </entry>
+</feed>

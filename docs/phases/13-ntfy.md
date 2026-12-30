@@ -1,6 +1,6 @@
 # 13: ntfy by hand (no Helm)
 
-- Plan phase: 2a (ntfy and the draft poster)
+- Plan phase: 2a (ntfy and the reading digest)
 - Tags: K8S
 
 ## Goal
