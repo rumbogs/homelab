@@ -16,7 +16,7 @@ brief or handoff names.
 - Don't read `docs/PLAN.md` unless the phase needs its detail, and then
   only the relevant section.
 
-## 2. Review the handoff (skip if none)
+## 2. Review the handoff and open PRs (skip if none)
 
 - Read the files the user changed and run the brief's check command.
 - Give feedback in a few lines: what's right, one thing to improve.
@@ -25,11 +25,33 @@ brief or handoff names.
   brief's Warm-up section.
 - Answer the "For the orchestrator" items, or ask the user if one is
   genuinely their decision.
+- Check for open PRs (`gh pr list --state open`). If an open PR from a
+  previous phase exists, fetch any existing PR reviews and inline review
+  comments (e.g. Copilot) with `gh api repos/{owner}/{repo}/pulls/<n>/comments`
+  and `.../reviews`, and spawn **one** read-only code review subagent
+  (using the review model in `.handoff/STATE.md`, if set) scoped to
+  `gh pr diff` and the surrounding codebase across four lenses in a
+  single pass:
+  1. Correlation with existing code & conventions.
+  2. Best practices (idiomatic tooling, security/data-safety hygiene, no
+     deprecated APIs, and checking provider/tool schemas against config).
+  3. Overengineering (unnecessary abstractions, redundant logic, unused
+     knobs).
+  4. Missed edge cases (boundary inputs, partial failures, idempotency,
+     concurrency/state bugs, untested error paths).
+  Drop linter-enforced style nitpicks; apply the valid fixes from both
+  existing PR comments and the subagent directly on the PR branch
+  (without committing and without rewriting the user's `TODO(you)`
+  answers unless broken), re-run the brief's check command and
+  pre-commit, and ask the user if anything needs their decision.
 - Update `.handoff/STATE.md`: mark the phase reviewed, add new facts and
   decisions, drop follow-ups that are done. Keep it under ~80 lines.
 - Move finished items in `LEARNING.md` to Done.
 - Add a short entry in the private journal (path in STATE.md): what was
   done, what was hard, a blog angle if there is one.
+- If a previous phase's PR is still open, stop here so the user can
+  review, push, and merge it into `main` first; proceed to Step 3 once
+  `main` includes the merged PR.
 
 ## 3. Prepare the next phase
 
@@ -46,16 +68,20 @@ brief or handoff names.
   must fail until filled. `TODO(you) [TAG]` on every blank.
 - Write `docs/phases/NN-name.md` with sections: header (plan phase,
   tags), Goal, Context (facts from STATE.md the tutor needs, no private
-  values), Files, Concepts, Check, Done when. For ops phases, add a
-  Runbook section with exact commands and the data safety rules from
-  PLAN.md that apply.
+  values), Files, Concepts, Check, Done when (end the tutor gate at an
+  open, described PR — review and merge happen in Step 2 of `/next-phase`).
+  For ops phases, add a Runbook section with exact commands and the data
+  safety rules from PLAN.md that apply.
 - Run pre-commit on the new files.
-- Spawn one general-purpose subagent to review the brief and blank files
-  (edit only those): check APIs, flags and runbook commands against
-  current docs; make sure each blank is worth reasoning about and isn't
-  ambiguous; add missing concepts or end-of-phase
-  questions only if genuinely useful. It must keep the `...` count equal
-  to the `TODO(you)` count, keep blanks failing, run no write or server
-  commands, rerun pre-commit, and report what it changed. Review its
-  diff before handing off.
+- Spawn one general-purpose subagent (using the review model in
+  `.handoff/STATE.md`, if set) to review the brief and blank files (edit
+  only those): check APIs, flags, provider/tool/CRD schemas (e.g.
+  `terraform providers schema -json` or current docs/source), and
+  runbook commands against the boilerplate so schema or import quirks
+  are caught before a PR is ever opened; make sure each blank is worth
+  reasoning about and isn't ambiguous; add missing concepts or
+  end-of-phase questions only if genuinely useful. It must keep the
+  `...` count equal to the `TODO(you)` count, keep blanks failing, run
+  no write or server commands, rerun pre-commit, and report what it
+  changed. Review its diff before handing off.
 - Tell the user, in two lines, which tutor model to start, and stop.
