@@ -8,11 +8,12 @@ mock_provider "proxmox" {
 }
 
 variables {
-  proxmox_endpoint = "https://192.0.2.10:8006/"
-  vm_address       = "192.0.2.20/24"
-  gateway          = "192.0.2.1"
-  dns_servers      = ["192.0.2.1"]
-  ssh_public_key   = "ssh-ed25519 AAAAexample test"
+  proxmox_endpoint  = "https://192.0.2.10:8006/"
+  vm_address        = "192.0.2.20/24"
+  gateway           = "192.0.2.1"
+  dns_servers       = ["192.0.2.1"]
+  ssh_public_key    = "ssh-ed25519 AAAAexample test"
+  legacy_containers = {}
 }
 
 run "vm_fits_on_the_host" {

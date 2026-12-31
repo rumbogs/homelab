@@ -36,8 +36,11 @@ debugging infra needs judgment. Start it with `claude --model <model>`.
 Phases 01–04 don't need the server. 05–06 do, and block 07 onwards.
 
 The rows are in working order. A number is only a name, so some are out of
-sequence: the app moves (56–59, 64) run right after 21, and the old
-containers are deleted (60) only once backups work (61–63).
+sequence: the app moves (56–59, 64) run right after 21, the old containers
+are deleted (60) only once backups work (61–63), and the digest drafting and
+deployment phases (15–17) are deferred until after the homeserver services
+are migrated (the drafting pipeline moved to a separate AI engineering
+project).
 
 Merged rows (08–10, 11–12) run as one session with one brief, named after
 the first number. They have about three blanks and two or three exam
@@ -56,10 +59,7 @@ questions; the rest is written for you.
 | 11–12 | Flux + SOPS/age, then MetalLB, Traefik Gateway, cert-manager + ADRs 0003–0006 | 2 | code | sonnet | GITOPS K8S SEC | a push deploys a test page on HTTPS, trusted cert |
 | 13 | ntfy by hand (no Helm) | 2a | code | sonnet | K8S | phone gets a test push, `kubectl delete pod` heals |
 | 14 | Digest: fetch feeds, dedupe in SQLite | 2a | code | haiku | PY | tests pass on fixture feeds |
-| 15 | Digest: agy generates draft ideas headless | 2a | code | sonnet | PY SEC | drafts are valid JSON; injected feed text is ignored |
-| 16 | Digest: save private drafts + ntfy notice | 2a | code | haiku | PY | private drafts saved for review, phone is notified |
-| 17 | Digest image to GHCR, CronJob | 2a | code | sonnet | K8S CI | the daily digest runs without the Mac |
-| 18 | Import two LXCs, read the drift | 2 | code | sonnet | TF | `plan` shows no changes |
+| 18 | Import two LXCs, read the drift | 2 | code | sonnet | TF SEC | `plan` shows no changes |
 | 19 | virtiofs mounts, read-only + ADR-0007 | 2 | code | sonnet | TF SEC | VM sees host dirs, can't write |
 | 20 | Ansible: host config (fstab, fstrim) | 2 | code | sonnet | PY | playbook is idempotent |
 | 21 | Navidrome on virtiofs | 2 | code | sonnet | K8S | music plays from the read-only mount |
@@ -77,6 +77,7 @@ questions; the rest is written for you.
 | 27 | Migrate Homepage, Uptime Kuma | 3 | code | haiku | K8S | both served from the cluster |
 | 28 | SLIs, burn-rate alerts, disk alert | 3 | code | sonnet | OBS CCDV-P 3.2 | alert rules pass `promtool test` |
 | 29 | Induced outage, retire CTs 109 + 101 | 3 | ops | sonnet | OBS | phone alert for a real outage |
+| 15–17 | Digest drafting pipeline (separate project) → GHCR + CronJob (deferred) | 2a | code | sonnet | K8S CI | the daily digest runs without the Mac |
 | 30 | Harness: API client, config, first call | 4 | code | haiku | PY | a test call logs tokens and cost |
 | 31 | The agent loop, tools passed in | 4 | code | haiku | CCDV-P 1.1 4.1 | loop tests pass with a fake client and a fake tool |
 | 32 | Tools: PromQL, Loki | 4 | code | haiku | PY OBS | tools tested against fixtures |

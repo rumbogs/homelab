@@ -11,7 +11,7 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 
 | Tag | Where | What |
 |---|---|---|
-| — | — | None open (next phase prepares after PR #16 merges) |
+| — | — | None open (next phase prepares after PR #17 merges) |
 
 ## LEARN
 
@@ -31,6 +31,9 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 | SEC | `terraform/proxmox/create-token.sh` | Proxmox ACLs, why the token can't delete images |
 | TF | `terraform/proxmox/main.tf` | Pinned images, thin disks, cloud-init, `prevent_destroy` |
 | SEC | `terraform/proxmox/versions.tf` | Token in an environment variable, `insecure` TLS |
+| SEC | `terraform/proxmox/grant-import-acl.sh` | Per-container `PVEAuditor` ACL vs `/pool/terraform` `PVEVMAdmin` |
+| TF SEC | `terraform/proxmox/imports.tf` | Declarative `import` with `for_each`, `prevent_destroy`, narrow `ignore_changes` |
+| TF | `terraform/proxmox/tests/import.tftest.hcl` | Offline mocked `terraform test` for `for_each` LXC imports |
 | K8S SEC | `ansible/k3s.yml` | Idempotent tasks, pinned install script, secrets encryption, admin kubeconfig |
 | GITOPS SEC | `clusters/homelab/` | Flux Kustomization ordering (`dependsOn`, `wait`), SOPS decryption, `postBuild.substituteFrom` |
 | K8S | `infrastructure/controllers/` | Flux `HelmRepository` + `HelmRelease` for MetalLB, cert-manager, Traefik |
@@ -55,3 +58,4 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 | GITOPS K8S SEC | Flux, SOPS/age, MetalLB, Traefik Gateway, cert-manager, ADRs 0003–0006 (phase 11–12) | 2026-12-29 |
 | K8S | ntfy by hand (Retain PVC, Recreate, probes, strict HTTPS, phone push) (phase 13) | 2026-12-29 |
 | PY | Digest: fetch feeds, URL canonicalization, SQLite dedupe (phase 14) | 2026-12-30 |
+| TF SEC | Import two legacy LXCs read-only (`PVEAuditor`, `import` blocks, drift check) (phase 18) | 2026-12-31 |

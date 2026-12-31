@@ -204,20 +204,15 @@ alongside cert study weeks 1–3 (Domain 2 and 3 material is the same).
 Runs as soon as k3s, Flux, SOPS and Traefik work, before the LXC imports,
 virtiofs and Navidrome. It needs no host data.
 
-- ntfy at `ntfy.internal`, with `upstream-base-url: https://ntfy.sh` so
+- ✅ ntfy at `ntfy.internal`, with `upstream-base-url: https://ntfy.sh` so
   the iOS app gets instant pushes (only a topic hash leaves the server).
-- `digest/`: Python package, run once a day as a CronJob, state in one
-  SQLite file on a PVC. Fetch RSS/Atom feeds → dedupe → `agy -p` generates
-  reading notes and private draft ideas as JSON → validate → save private
-  drafts for human review → ntfy notice. Nothing is ever auto-published.
-- The model only writes text. It gets no tools and never sees any API
-  tokens; feed content is untrusted input.
-- Feed list, channel IDs, and API tokens live in a SOPS secret, never in
-  the repo.
-- `TODO(you) [PY]`: the dedupe key and the draft validator.
-  `TODO(you) [SEC]`: keep injected feed text from changing the output.
-- Exit: a scheduled run saves private draft ideas for review and sends a
-  push to the phone, with the Mac switched off.
+- ✅ `digest/` feed fetching, URL canonicalization, and SQLite deduplication
+  (phase 14).
+- ⏳ **Deferred (phases 15–17):** the drafting and verification pipeline
+  evolved into its own AI engineering project (multi-stage generation,
+  verification, and curated eval dataset). It moves to a separate repo and
+  will be deployed onto the cluster as a CronJob after the current
+  homeserver services are migrated. Nothing is ever auto-published.
 
 ### Phase 3: Observability
 
