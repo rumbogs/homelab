@@ -11,6 +11,7 @@
 set -euo pipefail
 
 node="$(hostname)"
+node="${node%%.*}"
 
 # TODO(you) [SEC]: the built-in Proxmox role to bind to `terraform@pve` on
 # `/mapping/dir/<id>` for the three pre-approved host directories.
@@ -39,41 +40,72 @@ if [[ "$#" -gt 0 ]]; then
   shares=("$@")
 fi
 
-# Validate every share ID and confirm each host path is actually mounted
+# Validate every share ID, confirm each host path is actually mounted, and
+# verify any pre-existing directory mapping points to the approved node/path
 # BEFORE changing Proxmox config (no partial setup, no exposing an empty
 # root-disk stub if a USB drive failed to mount).
+declare -A seen_shares=()
+declare -A existing_mappings=()
+
+all_mappings_json="$(pvesh get /cluster/mapping/dir --output-format json)"
+
 for tag in "${shares[@]}"; do
   [[ "$tag" =~ ^[A-Za-z][A-Za-z0-9_-]*$ ]] || {
     echo "invalid share ID: $tag" >&2
     exit 1
   }
+  if [[ -n "${seen_shares[$tag]:-}" ]]; then
+    echo "duplicate share ID: $tag" >&2
+    exit 1
+  fi
+  seen_shares["$tag"]=1
   path="/mnt/pve/$tag"
   mountpoint -q "$path" || {
     echo "refusing to map $path: not a mountpoint (check findmnt / mount on host)" >&2
     exit 1
   }
+  mapping_status="$(
+    printf '%s' "$all_mappings_json" | perl -MJSON::PP -e '
+      my ($want_id, $want_node, $want_path) = @ARGV;
+      local $/;
+      my $list = decode_json(<STDIN>);
+      die "expected JSON array\n" unless ref($list) eq "ARRAY";
+      my ($found) = grep { ref($_) eq "HASH" && ($_->{id} // "") eq $want_id } @$list;
+      if (!defined $found) { print "missing\n"; exit 0; }
+      my $entries = $found->{map};
+      if (ref($entries) ne "ARRAY" || @$entries == 0) { print "mismatch\n"; exit 0; }
+      for my $entry (@$entries) {
+        if (!defined $entry || ref($entry)) { print "mismatch\n"; exit 0; }
+        my %kv;
+        for my $part (split /,/, $entry) {
+          my ($k, $v) = split /=/, $part, 2;
+          if (!defined $v || length($k) == 0) { print "mismatch\n"; exit 0; }
+          $kv{$k} = $v;
+        }
+        if (($kv{node} // "") ne $want_node || ($kv{path} // "") ne $want_path) {
+          print "mismatch\n";
+          exit 0;
+        }
+      }
+      print "existing\n";
+    ' "$tag" "$node" "$path"
+  )"
+  case "$mapping_status" in
+    existing)
+      existing_mappings["$tag"]=1
+      ;;
+    missing)
+      ;;
+    *)
+      echo "refusing to grant ACL on existing mapping '$tag': target does not exclusively match node=$node,path=$path" >&2
+      exit 1
+      ;;
+  esac
 done
 
 for tag in "${shares[@]}"; do
   path="/mnt/pve/$tag"
-  if existing_json="$(pvesh get "/cluster/mapping/dir/$tag" --output-format json 2>/dev/null)"; then
-    if ! printf '%s' "$existing_json" | perl -MJSON::PP -e '
-      my ($want_node, $want_path) = @ARGV;
-      local $/;
-      my $data = decode_json(<STDIN>);
-      my $matched = 0;
-      for my $entry (@{ $data->{map} // [] }) {
-        my %kv = map { split /=/, $_, 2 } split /,/, $entry;
-        if (($kv{node} // "") eq $want_node) {
-          exit 1 if ($kv{path} // "") ne $want_path;
-          $matched = 1;
-        }
-      }
-      exit($matched ? 0 : 1);
-    ' "$node" "$path"; then
-      echo "refusing to grant ACL on existing mapping '$tag': target does not match node=$node,path=$path" >&2
-      exit 1
-    fi
+  if [[ -n "${existing_mappings[$tag]:-}" ]]; then
     echo "setup-virtiofs: directory mapping '$tag' already exists with expected target (leaving unchanged)"
   else
     echo "setup-virtiofs: creating /cluster/mapping/dir/$tag -> $node:$path"

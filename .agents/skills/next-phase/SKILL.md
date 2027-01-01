@@ -29,21 +29,37 @@ brief or handoff names.
   previous phase exists, fetch any existing PR reviews and inline review
   comments (e.g. Copilot) with `gh api repos/{owner}/{repo}/pulls/<n>/comments`
   and `.../reviews`, and spawn **one** read-only code review subagent
-  (using the review model in `.handoff/STATE.md`, if set) scoped to
-  `gh pr diff` and the surrounding codebase across four lenses in a
-  single pass:
+  (using the review model in `.handoff/STATE.md`, if set) with web and MCP
+  doc-lookup access (`define_subagent` with `EnableWriteTools: false` and
+  `EnableMCPTools: true` — not the offline `research` subagent; pass the
+  changed file list / `gh pr diff` in the prompt since read-only subagents
+  cannot run shell commands) scoped to the PR diff and the surrounding
+  codebase across four lenses in a single pass:
   1. Correlation with existing code & conventions.
   2. Best practices (idiomatic tooling, security/data-safety hygiene, no
-     deprecated APIs, and checking provider/tool schemas against config).
+     deprecated APIs, and checking provider/tool schemas and upstream
+     runtime behavior against official docs/source via Context7 MCP when
+     available, otherwise web search / Exa / Tavily).
   3. Overengineering (unnecessary abstractions, redundant logic, unused
      knobs).
-  4. Missed edge cases (boundary inputs, partial failures, idempotency,
-     concurrency/state bugs, untested error paths).
+  4. Missed edge cases — actively try to break every script, playbook,
+     manifest, and loop with adversarial scenarios:
+     - Duplicate/repeated CLI args or list items, empty inputs, whitespace
+       or quoting in config strings, and verifying identity fields (e.g.
+       mount `SOURCE`/target path, not just `FSTYPE`/existence).
+     - Preflight caches or state assumptions invalidated mid-loop, partial
+       failure leaving half-applied state, `--check`/dry-run mode before
+       files exist on disk, and idempotency on second run.
+     - Reboot-time and failure-mode assumptions verified against upstream
+       docs/source (e.g. missing hardware, `nofail` stub dirs, exit codes
+       on warnings vs errors).
   Drop linter-enforced style nitpicks; apply the valid fixes from both
   existing PR comments and the subagent directly on the PR branch
   (without committing and without rewriting the user's `TODO(you)`
   answers unless broken), re-run the brief's check command and
-  pre-commit, and ask the user if anything needs their decision.
+  pre-commit, and re-review any non-trivial fix diff with the same
+  read-only reviewer before pushing. Ask the user if anything needs their
+  decision.
 - Update `.handoff/STATE.md`: mark the phase reviewed, add new facts and
   decisions, drop follow-ups that are done. Keep it under ~80 lines.
 - Move finished items in `LEARNING.md` to Done.
@@ -74,14 +90,15 @@ brief or handoff names.
   safety rules from PLAN.md that apply.
 - Run pre-commit on the new files.
 - Spawn one general-purpose subagent (using the review model in
-  `.handoff/STATE.md`, if set) to review the brief and blank files (edit
-  only those): check APIs, flags, provider/tool/CRD schemas (e.g.
-  `terraform providers schema -json` or current docs/source), and
-  runbook commands against the boilerplate so schema or import quirks
-  are caught before a PR is ever opened; make sure each blank is worth
-  reasoning about and isn't ambiguous; add missing concepts or
-  end-of-phase questions only if genuinely useful. It must keep the
-  `...` count equal to the `TODO(you)` count, keep blanks failing, run
-  no write or server commands, rerun pre-commit, and report what it
-  changed. Review its diff before handing off.
+  `.handoff/STATE.md`, if set) with web and MCP doc-lookup access (Context7
+  MCP when available, otherwise web search / Exa / Tavily) to review the
+  brief and blank files (edit only those): check APIs, flags,
+  provider/tool/CRD schemas (e.g. `terraform providers schema -json` or
+  current docs/source), and runbook commands against the boilerplate so
+  schema or import quirks are caught before a PR is ever opened; make sure
+  each blank is worth reasoning about and isn't ambiguous; add missing
+  concepts or end-of-phase questions only if genuinely useful. It must
+  keep the `...` count equal to the `TODO(you)` count, keep blanks
+  failing, run no write or server commands, rerun pre-commit, and report
+  what it changed. Review its diff before handing off.
 - Tell the user, in two lines, which tutor model to start, and stop.

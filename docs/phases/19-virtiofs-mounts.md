@@ -91,9 +91,11 @@ through the Runbook.
   has no host-side read-only switch. Mounting with `ro` in the VM's
   `/etc/fstab` (and `readOnly: true` in Kubernetes pods) stops accidental
   writes and unprivileged pods, though root inside the VM could remount `rw`.
-- **`nofail` trade-off:** Lets the VM boot and run k3s even if a USB disk is
-  unplugged on the host, at the cost of silently hiding missing mounts (which
-  is why phase 25/28 alerts on unmounted disks).
+- **`nofail` trade-off:** Lets the VM boot and run k3s even if a virtiofs
+  share device is absent, though it does **not** detect a missing USB drive on
+  the Proxmox host (`virtiofsd` still exports the empty `/mnt/pve/<tag>` stub
+  dir and the guest mount succeeds) — which is why phase 25/28 alerts on the
+  **host** `/mnt/pve/*` mountpoints directly.
 
 ## Warm-up (from phases 06 and 18)
 
@@ -125,7 +127,7 @@ Data safety rules that apply:
 
    ```sh
    ssh <proxmox-host> 'for d in hdd-data usb-hdd usb-music; do findmnt --mountpoint "/mnt/pve/$d" || echo "NOT MOUNTED: /mnt/pve/$d"; done'
-   ssh <proxmox-host> 'dpkg -s virtiofsd >/dev/null 2>&1 || (apt-get update && apt-get install -y virtiofsd)'
+   ssh <proxmox-host> 'dpkg-query -W -f "\${Status}\n" virtiofsd 2>/dev/null | grep -q "install ok installed" || (apt-get update && apt-get install -y virtiofsd)'
    ```
 
    If `usb-music` (or any of the three) is not mounted, stop and mount it on
