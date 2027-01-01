@@ -36,6 +36,33 @@ variable "ssh_public_key" {
   type        = string
 }
 
+# LEARN [TF SEC]: Proxmox directory mapping IDs attached to the k3s VM as
+# virtiofs devices. Host paths are created by root in `setup-virtiofs.sh`, so
+# Terraform can attach only pre-approved mappings via `Mapping.Use`.
+variable "virtiofs_shares" {
+  description = "Proxmox directory mapping IDs exposed to the k3s VM via virtiofs."
+  type        = list(string)
+  default     = ["hdd-data", "usb-hdd", "usb-music"]
+
+  validation {
+    condition     = length(var.virtiofs_shares) <= 8
+    error_message = "Proxmox supports at most 8 virtiofs shares per VM."
+  }
+
+  validation {
+    condition = alltrue([
+      for tag in var.virtiofs_shares :
+      can(regex("^[A-Za-z][A-Za-z0-9_-]*$", tag))
+    ])
+    error_message = "Each virtiofs share ID must start with a letter and contain only letters, digits, _ or -."
+  }
+
+  validation {
+    condition     = length(distinct(var.virtiofs_shares)) == length(var.virtiofs_shares)
+    error_message = "Each virtiofs share ID must be unique."
+  }
+}
+
 # LEARN [TF]: optional() object attributes let each legacy LXC in
 # terraform.tfvars specify only what differs from standard Proxmox defaults,
 # while keeping real CT IDs, hostnames, and LAN IPs out of the public repo.

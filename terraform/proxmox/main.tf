@@ -81,6 +81,34 @@ resource "proxmox_virtual_environment_vm" "k3s" {
   # Debian cloud images log their boot to a serial console.
   serial_device {}
 
+  # LEARN [TF SEC]: virtiofs exposes pre-approved Proxmox directory mappings to
+  # VM 120 without copying host data onto the 80 GB VM disk. Rebuilding VM 120
+  # never touches host files. `expose_acl = true` preserves Nextcloud POSIX ACLs
+  # and implies `expose_xattr = true` (set explicitly to match bpg/proxmox readback).
+  dynamic "virtiofs" {
+    for_each = var.virtiofs_shares
+    content {
+      mapping      = virtiofs.value
+      expose_acl   = true
+      expose_xattr = true
+
+      # TODO(you) [TF]: guest caching policy for virtiofs shares while legacy
+      # LXCs on the Proxmox host are still running and writing to these same
+      # host directories. Choose one:
+      #   "always"    guest caches file data and directory entries indefinitely;
+      #               requires exclusive VM access (stale reads/corruption if host writes)
+      #   "metadata"  caches directory listings and metadata, not file data;
+      #               still requires exclusive VM access
+      #   "auto"      close-to-open consistency with ~1s metadata cache (like NFS);
+      #               can briefly serve stale metadata while host LXCs write
+      #   "never"     disables guest caching so every read goes to virtiofsd;
+      #               required by virtiofsd when processes outside the VM still
+      #               modify the shared directories
+      # Once legacy LXCs are retired in phase 60, this can be relaxed.
+      cache = "never"
+    }
+  }
+
   # LEARN [TF]: cloud-init. Proxmox attaches a small disk with these values,
   # and the image reads it on first boot. It creates the user, the key and
   # the network. Everything after that is Ansible's job.
