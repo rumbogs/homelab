@@ -31,4 +31,44 @@ run "vm_fits_on_the_host" {
     condition     = output.vm_ip == "192.0.2.20"
     error_message = "vm_ip must be the address without the prefix."
   }
+
+  assert {
+    condition     = length(proxmox_virtual_environment_vm.k3s.virtiofs) == 3
+    error_message = "Expected all three host virtiofs shares on the k3s VM."
+  }
+
+  assert {
+    condition     = [for v in proxmox_virtual_environment_vm.k3s.virtiofs : v.mapping] == ["hdd-data", "usb-hdd", "usb-music"]
+    error_message = "virtiofs mappings must match the default host share IDs in order."
+  }
+
+  assert {
+    condition     = alltrue([for v in proxmox_virtual_environment_vm.k3s.virtiofs : v.cache == "never"])
+    error_message = "Use cache = \"never\" while legacy LXCs still modify the shared host directories."
+  }
+
+  assert {
+    condition     = alltrue([for v in proxmox_virtual_environment_vm.k3s.virtiofs : v.expose_acl == true && v.expose_xattr == true])
+    error_message = "Both expose_acl and expose_xattr must be true to preserve POSIX ACLs without readback drift."
+  }
+}
+
+run "rejects_duplicate_virtiofs_share" {
+  command = plan
+
+  variables {
+    virtiofs_shares = ["hdd-data", "hdd-data"]
+  }
+
+  expect_failures = [var.virtiofs_shares]
+}
+
+run "rejects_invalid_virtiofs_share_id" {
+  command = plan
+
+  variables {
+    virtiofs_shares = ["../etc"]
+  }
+
+  expect_failures = [var.virtiofs_shares]
 }

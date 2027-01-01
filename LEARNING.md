@@ -11,7 +11,7 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 
 | Tag | Where | What |
 |---|---|---|
-| — | — | None open (next phase prepares after PR #17 merges) |
+| — | — | None open (next phase prepares after PR #18 merges) |
 
 ## LEARN
 
@@ -32,9 +32,11 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 | TF | `terraform/proxmox/main.tf` | Pinned images, thin disks, cloud-init, `prevent_destroy` |
 | SEC | `terraform/proxmox/versions.tf` | Token in an environment variable, `insecure` TLS |
 | SEC | `terraform/proxmox/grant-import-acl.sh` | Per-container `PVEAuditor` ACL vs `/pool/terraform` `PVEVMAdmin` |
+| SEC | `terraform/proxmox/setup-virtiofs.sh` | Root-owned directory mappings (`Mapping.Modify` off Terraform), mountpoint pre-check, `PVEMappingUser` |
 | TF SEC | `terraform/proxmox/imports.tf` | Declarative `import` with `for_each`, `prevent_destroy`, narrow `ignore_changes` |
 | TF | `terraform/proxmox/tests/import.tftest.hcl` | Offline mocked `terraform test` for `for_each` LXC imports |
 | K8S SEC | `ansible/k3s.yml` | Idempotent tasks, pinned install script, secrets encryption, admin kubeconfig |
+| SEC | `ansible/virtiofs.yml` | Idempotent `/etc/fstab` `blockinfile`, `systemd` reload, `findmnt --mountpoint`, `ro` remount guard |
 | GITOPS SEC | `clusters/homelab/` | Flux Kustomization ordering (`dependsOn`, `wait`), SOPS decryption, `postBuild.substituteFrom` |
 | K8S | `infrastructure/controllers/` | Flux `HelmRepository` + `HelmRelease` for MetalLB, cert-manager, Traefik |
 | K8S SEC | `infrastructure/configs/` | MetalLB `IPAddressPool`/`L2Advertisement`, cert-manager `ClusterIssuer`, Traefik `Gateway`, `local-path-retain` StorageClass |
@@ -59,3 +61,4 @@ grep -rn --exclude-dir=.venv -E "TODO\(you\)|LEARN \[" .
 | K8S | ntfy by hand (Retain PVC, Recreate, probes, strict HTTPS, phone push) (phase 13) | 2026-12-29 |
 | PY | Digest: fetch feeds, URL canonicalization, SQLite dedupe (phase 14) | 2026-12-30 |
 | TF SEC | Import two legacy LXCs read-only (`PVEAuditor`, `import` blocks, drift check) (phase 18) | 2026-12-31 |
+| TF SEC | virtiofs host mounts read-only, directory mappings, ADR-0007 (phase 19) | 2027-01-01 |
