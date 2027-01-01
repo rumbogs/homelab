@@ -26,18 +26,27 @@
     virtiofs_mount_options: ro,nofail,noatime
 
   tasks:
-    - name: Verify virtiofs_mount_options enforces read-only and nofail
+    - name: Verify virtiofs variables and mount options
       ansible.builtin.assert:
         that:
+          - virtiofs_mount_root is string
+          - virtiofs_mount_root.startswith('/')
+          - virtiofs_mount_root.split() | join('') == virtiofs_mount_root
+          - virtiofs_shares is sequence
+          - virtiofs_shares is not string
+          - (virtiofs_shares | length) > 0
+          - (virtiofs_shares | unique | length) == (virtiofs_shares | length)
+          - (virtiofs_shares | reject('match', '^[A-Za-z][A-Za-z0-9_-]*$') | list | length) == 0
           - virtiofs_mount_options is string
           - virtiofs_mount_options.split() | join('') == virtiofs_mount_options
           - "'ro' in (virtiofs_mount_options.split(','))"
           - "'nofail' in (virtiofs_mount_options.split(','))"
           - "'rw' not in (virtiofs_mount_options.split(','))"
         fail_msg: >-
-          virtiofs_mount_options must be a comma-separated string with no
-          whitespace containing both 'ro' and 'nofail' (and never 'rw'),
-          e.g. "ro,nofail,noatime".
+          Invalid virtiofs config: virtiofs_mount_root must be an absolute path
+          with no whitespace, virtiofs_shares must be unique valid share IDs,
+          and virtiofs_mount_options must be a whitespace-free comma-separated
+          string containing both 'ro' and 'nofail' (never 'rw').
 
     # Omit `mode` so re-runs do not attempt chmod on already-mounted read-only
     # virtiofs shares (whose root inode reflects host permissions).
@@ -64,6 +73,7 @@
       ansible.builtin.command:
         argv:
           - findmnt
+          - -r
           - -n
           - -o
           - FSTYPE,SOURCE,OPTIONS
@@ -73,13 +83,15 @@
       register: virtiofs_mounts
       check_mode: false
       changed_when: false
-      failed_when: virtiofs_mounts.rc not in [0, 1]
+      failed_when: >-
+        virtiofs_mounts.rc not in [0, 1]
+        or (virtiofs_mounts.stderr | trim | length > 0)
 
     - name: Refuse unexpected, mismatched, or stacked mounts on virtiofs mount points
       ansible.builtin.assert:
         that:
           - (item.stdout_lines | length) == 1
-          - (item.stdout_lines[0].split() | length) >= 3
+          - (item.stdout_lines[0].split() | length) == 3
           - item.stdout_lines[0].split()[0] == 'virtiofs'
           - item.stdout_lines[0].split()[1] == item.item
         fail_msg: >-

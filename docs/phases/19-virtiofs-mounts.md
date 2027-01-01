@@ -127,7 +127,7 @@ Data safety rules that apply:
 
    ```sh
    ssh <proxmox-host> 'for d in hdd-data usb-hdd usb-music; do findmnt --mountpoint "/mnt/pve/$d" || echo "NOT MOUNTED: /mnt/pve/$d"; done'
-   ssh <proxmox-host> 'dpkg -s virtiofsd >/dev/null 2>&1 || (apt-get update && apt-get install -y virtiofsd)'
+   ssh <proxmox-host> 'dpkg-query -W -f "\${Status}\n" virtiofsd 2>/dev/null | grep -q "install ok installed" || (apt-get update && apt-get install -y virtiofsd)'
    ```
 
    If `usb-music` (or any of the three) is not mounted, stop and mount it on
