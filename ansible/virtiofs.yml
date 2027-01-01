@@ -17,9 +17,10 @@
     # virtiofs shares inside the k3s VM. Combine three flags:
     #   ro       read-only (Data safety rule #2; write access is granted later
     #            only per service that needs it)
-    #   nofail   VM still boots and runs k3s if a USB drive is missing on the
-    #            host (remember phase 06: nofail hides missing mounts, so
-    #            phase 25/28 will alert when a mount is absent)
+    #   nofail   VM still boots and runs k3s if a virtiofs share device is
+    #            unavailable (note: if a USB drive is unmounted on the Proxmox
+    #            host, virtiofsd still exports the empty stub dir so guest
+    #            mount succeeds — phase 25/28 must alert on host /mnt/pve/*)
     #   noatime  skip access-time metadata updates on read-only mounts
     # Format: "opt1,opt2,opt3" (must include ro and nofail, never rw).
     virtiofs_mount_options: ro,nofail,noatime
@@ -65,7 +66,7 @@
           - findmnt
           - -n
           - -o
-          - FSTYPE,OPTIONS
+          - FSTYPE,SOURCE,OPTIONS
           - --mountpoint
           - "{{ virtiofs_mount_root }}/{{ item }}"
       loop: "{{ virtiofs_shares }}"
@@ -74,14 +75,16 @@
       changed_when: false
       failed_when: virtiofs_mounts.rc not in [0, 1]
 
-    - name: Refuse unexpected or stacked mounts on virtiofs mount points
+    - name: Refuse unexpected, mismatched, or stacked mounts on virtiofs mount points
       ansible.builtin.assert:
         that:
           - (item.stdout_lines | length) == 1
-          - item.stdout_lines[0].startswith('virtiofs ')
+          - (item.stdout_lines[0].split() | length) >= 3
+          - item.stdout_lines[0].split()[0] == 'virtiofs'
+          - item.stdout_lines[0].split()[1] == item.item
         fail_msg: >-
-          {{ virtiofs_mount_root }}/{{ item.item }} has unexpected or stacked
-          mount(s): {{ item.stdout_lines | join('; ') }}
+          {{ virtiofs_mount_root }}/{{ item.item }} has unexpected, mismatched,
+          or stacked mount(s): {{ item.stdout_lines | join('; ') }}
       loop: "{{ virtiofs_mounts.results }}"
       loop_control:
         label: "{{ item.item }}"
@@ -110,8 +113,7 @@
         label: "{{ item.item }}"
       when:
         - item.rc == 0
-        - (item.stdout_lines[0].split() | length) >= 2
-        - "'ro' not in (item.stdout_lines[0].split()[1].split(','))"
+        - "'ro' not in (item.stdout_lines[0].split()[2].split(','))"
       changed_when: true
 
   handlers:

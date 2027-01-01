@@ -39,9 +39,12 @@ if [[ "$#" -gt 0 ]]; then
   shares=("$@")
 fi
 
-# Validate every share ID and confirm each host path is actually mounted
+# Validate every share ID, confirm each host path is actually mounted, and
+# verify any pre-existing directory mapping points to the approved node/path
 # BEFORE changing Proxmox config (no partial setup, no exposing an empty
 # root-disk stub if a USB drive failed to mount).
+declare -A existing_mappings=()
+
 for tag in "${shares[@]}"; do
   [[ "$tag" =~ ^[A-Za-z][A-Za-z0-9_-]*$ ]] || {
     echo "invalid share ID: $tag" >&2
@@ -52,10 +55,6 @@ for tag in "${shares[@]}"; do
     echo "refusing to map $path: not a mountpoint (check findmnt / mount on host)" >&2
     exit 1
   }
-done
-
-for tag in "${shares[@]}"; do
-  path="/mnt/pve/$tag"
   if existing_json="$(pvesh get "/cluster/mapping/dir/$tag" --output-format json 2>/dev/null)"; then
     if ! printf '%s' "$existing_json" | perl -MJSON::PP -e '
       my ($want_node, $want_path) = @ARGV;
@@ -74,6 +73,13 @@ for tag in "${shares[@]}"; do
       echo "refusing to grant ACL on existing mapping '$tag': target does not match node=$node,path=$path" >&2
       exit 1
     fi
+    existing_mappings["$tag"]=1
+  fi
+done
+
+for tag in "${shares[@]}"; do
+  path="/mnt/pve/$tag"
+  if [[ -n "${existing_mappings[$tag]:-}" ]]; then
     echo "setup-virtiofs: directory mapping '$tag' already exists with expected target (leaving unchanged)"
   else
     echo "setup-virtiofs: creating /cluster/mapping/dir/$tag -> $node:$path"
